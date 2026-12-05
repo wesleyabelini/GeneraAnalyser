@@ -1,0 +1,63 @@
+# Portador de doenças recessivas — seleção curada.
+#
+# Doenças autossômicas recessivas e ligadas ao X clássicas, do tipo incluído em painéis de triagem de portadores
+# (referência geral: Gregg et al., ACMG, Genet Med 2021, doi:10.1038/s41436-021-01203-z). NÃO é a lista oficial
+# completa da ACMG (Tier 3, 113 genes): é uma seleção didática, com ênfase em condições relevantes no Brasil.
+#
+# Ser portador (uma cópia) não causa doença. Importa quando os dois membros de um casal são portadores
+# no mesmo gene: cada gestação tem 25% de chance de um filho afetado.
+# Formato dos campos: ver panels/acmg_sf.yaml. 'limitation' explica quando o chip não vê a causa principal.
+
+id: portador
+kind: genes
+order: 40
+tab: genes
+tab_label: Genes clínicos
+icon: shield
+title: Portador de doenças recessivas
+description: >-
+  Doenças em que é preciso herdar duas cópias alteradas (uma de cada genitor) para ser afetado. Com pai e mãe
+  genotipados, o app sinaliza genes em que os dois carregam uma variante P/LP. Vários genes têm "pontos cegos"
+  conhecidos: deleções, repetições e pseudogenes que um chip de SNP não mede.
+disclaimer: >-
+  Triagem de portadores para planejamento reprodutivo é feita por sequenciamento clínico com aconselhamento
+  genético. Um microarranjo não substitui esse exame: cobre poucas variantes e erra muito nas raras.
+source:
+  label: Gregg et al., ACMG — triagem de portadores (Genet Med 2021)
+  url: https://doi.org/10.1038/s41436-021-01203-z
+
+genes:
+- {gene: CFTR, category: Pulmão & pâncreas, condition: Fibrose cística, inheritance: AR}
+- {gene: SERPINA1, category: Pulmão & pâncreas, condition: Deficiência de alfa-1 antitripsina, inheritance: AR}
+- {gene: HBB, category: Sangue, condition: Doença falciforme e beta-talassemia, inheritance: AR}
+- {gene: HBA1, category: Sangue, condition: Alfa-talassemia, inheritance: AR, limitation: "Causada sobretudo por deleções de HBA1/HBA2, que o chip não detecta."}
+- {gene: HBA2, category: Sangue, condition: Alfa-talassemia, inheritance: AR, limitation: "Causada sobretudo por deleções de HBA1/HBA2, que o chip não detecta."}
+- {gene: G6PD, category: Sangue, condition: Deficiência de G6PD, inheritance: XL}
+- {gene: FANCC, category: Sangue, condition: Anemia de Fanconi (grupo C), inheritance: AR}
+- {gene: GJB2, category: Audição & visão, condition: Surdez não sindrômica (DFNB1), inheritance: AR}
+- {gene: SLC26A4, category: Audição & visão, condition: Síndrome de Pendred / surdez, inheritance: AR}
+- {gene: USH2A, category: Audição & visão, condition: Síndrome de Usher tipo 2A, inheritance: AR}
+- {gene: ABCA4, category: Audição & visão, condition: Doença de Stargardt, inheritance: AR}
+- {gene: SMN1, category: Neuromuscular, condition: Atrofia muscular espinhal, inheritance: AR, limitation: "Cerca de 95% dos casos são deleção do SMN1 (número de cópias), invisível para o chip."}
+- {gene: DMD, category: Neuromuscular, condition: Distrofia muscular de Duchenne / Becker, inheritance: XL, limitation: "A maioria das mutações são deleções ou duplicações de éxons, que o chip não detecta."}
+- {gene: CAPN3, category: Neuromuscular, condition: Distrofia muscular de cinturas (calpainopatia), inheritance: AR}
+- {gene: ELP1, aliases: [IKBKAP], category: Neuromuscular, condition: Disautonomia familiar, inheritance: AR}
+- {gene: FMR1, category: Neurodesenvolvimento, condition: Síndrome do X frágil, inheritance: XL, limitation: "Causada pela expansão da repetição CGG, que nenhum chip de SNP mede."}
+- {gene: HEXA, category: Neurodesenvolvimento, condition: Doença de Tay-Sachs, inheritance: AR}
+- {gene: ASPA, category: Neurodesenvolvimento, condition: Doença de Canavan, inheritance: AR}
+- {gene: MCOLN1, category: Neurodesenvolvimento, condition: Mucolipidose tipo IV, inheritance: AR}
+- {gene: DHCR7, category: Neurodesenvolvimento, condition: Síndrome de Smith-Lemli-Opitz, inheritance: AR}
+- {gene: PEX1, category: Neurodesenvolvimento, condition: Espectro de Zellweger, inheritance: AR}
+- {gene: PAH, category: Metabolismo, condition: Fenilcetonúria, inheritance: AR}
+- {gene: GALT, category: Metabolismo, condition: Galactosemia clássica, inheritance: AR}
+- {gene: BTD, category: Metabolismo, condition: Deficiência de biotinidase, inheritance: AR}
+- {gene: ACADM, category: Metabolismo, condition: Deficiência de MCAD, inheritance: AR}
+- {gene: MMACHC, category: Metabolismo, condition: Acidemia metilmalônica com homocistinúria (cblC), inheritance: AR}
+- {gene: G6PC1, aliases: [G6PC], category: Metabolismo, condition: Glicogenose tipo Ia (von Gierke), inheritance: AR}
+- {gene: GBA1, aliases: [GBA], category: Metabolismo, condition: Doença de Gaucher, inheritance: AR, limitation: "O pseudogene GBAP1, muito parecido, confunde as sondas."}
+- {gene: SMPD1, category: Metabolismo, condition: Doença de Niemann-Pick tipos A/B, inheritance: AR}
+- {gene: ATP7B, category: Metabolismo, condition: Doença de Wilson, inheritance: AR}
+- {gene: CYP21A2, category: Endócrino & renal, condition: Hiperplasia adrenal congênita (21-hidroxilase), inheritance: AR, limitation: "Pseudogene CYP21A1P e conversões gênicas tornam a chamada pelo chip pouco confiável."}
+- {gene: PKHD1, category: Endócrino & renal, condition: Doença renal policística autossômica recessiva, inheritance: AR}
+- {gene: MEFV, category: Inflamatório, condition: Febre familiar do Mediterrâneo, inheritance: AR}
+- {gene: BLM, category: Outros, condition: Síndrome de Bloom, inheritance: AR}

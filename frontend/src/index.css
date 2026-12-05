@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-slate-950 text-slate-200 antialiased; }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 8px; border: 2px solid #020617; }
+::-webkit-scrollbar-track { background: transparent; }
+
+@utility card { @apply rounded-xl border border-slate-800 bg-slate-900/60; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap; }
+@utility btn { @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50; }
+@utility btn-ghost { @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 text-slate-300 hover:bg-slate-800; }
+@utility btn-primary { @apply inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors disabled:opacity-50 bg-indigo-600 text-white hover:bg-indigo-500; }
+@utility input { @apply rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-100 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none; }
+@utility th { @apply px-3 py-2 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400; }
+@utility td { @apply px-3 py-2 align-top; }
+
+.prose-llm h3 { @apply mt-4 mb-1 text-sm font-semibold text-indigo-300; }
+.prose-llm p { @apply my-1.5 text-sm leading-relaxed text-slate-300; }
+.prose-llm ul { @apply my-1 list-disc pl-5 text-sm text-slate-300; }
+.prose-llm ol { @apply my-1 list-decimal pl-5 text-sm text-slate-300; }
+.prose-llm li { @apply my-0.5; }
+.prose-llm strong { @apply text-slate-100; }
+.prose-llm code { @apply rounded bg-slate-800 px-1 text-[12px]; }
+.prose-llm hr { @apply my-3 border-slate-800; }
+.prose-llm table { @apply my-2 text-xs; }
+.prose-llm td, .prose-llm th { @apply border border-slate-700 px-2 py-1; }

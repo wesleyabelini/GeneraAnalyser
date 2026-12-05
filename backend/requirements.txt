@@ -1,0 +1,6 @@
+# Pipeline (process_genome.py): biblioteca padrão do Python 3.10+ e PyYAML (painéis em panels/*.yaml).
+pyyaml>=6.0
+# API local + wrapper do LLM:
+fastapi==0.115.6
+uvicorn==0.32.1
+httpx>=0.27

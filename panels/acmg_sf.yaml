@@ -1,0 +1,121 @@
+# Genes acionáveis — lista ACMG SF v3.3 (achados secundários).
+#
+# Fonte: Miller et al., Genet Med 2023 (ACMG SF v3.2, Tabela 1, 81 genes) + atualização v3.3 (2025),
+# que acrescentou ABCD1, CYP27A1 e PLN (84 genes).
+#
+# Campos de cada gene:
+#   gene, category, condition, inheritance (AD | AR | SD | XL)
+#   report : o que conta como achado — 'todas' (qualquer variante P/LP; padrão para AD/SD/XL),
+#            'bialelico' (duas cópias P/LP; padrão para AR) ou 'homozigoto:rsNNN' (só aquele SNP em homozigose)
+#   note   : regra especial da ACMG; limitation: o que o chip não consegue ver
+#   aliases: outros símbolos do gene (RefSeq hg19 e ClinVar podem usar nomes diferentes)
+
+id: acmg
+kind: genes
+order: 30
+tab: genes
+tab_label: Genes clínicos
+icon: shield
+title: Genes acionáveis (ACMG SF v3.3)
+version: "3.3 (2025)"
+description: >-
+  Os 84 genes em que a ACMG recomenda relatar variantes patogênicas encontradas por acaso num exoma ou genoma,
+  porque existe prevenção ou tratamento (rastreio de câncer, cardiologia, dieta). Para cada gene: quantas sondas
+  o chip tem, quantas variantes P/LP conhecidas ele cobre e se alguém da família carrega uma delas.
+disclaimer: >-
+  Um microarranjo cobre uma fração mínima das variantes patogênicas destes genes: "nada detectado" NÃO exclui
+  risco. E variantes raras chamadas por chip são falso-positivas na maioria das vezes (Weedon et al., BMJ 2021):
+  todo achado precisa de confirmação por sequenciamento clínico, com aconselhamento genético.
+source:
+  label: Miller et al., Genet Med 2023 (ACMG SF v3.2) + v3.3 (2025)
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10524344/
+
+genes:
+# ---- Câncer -----------------------------------------------------------------------------------
+- {gene: APC, category: Câncer, condition: Polipose adenomatosa familiar, inheritance: AD}
+- {gene: RET, category: Câncer, condition: Câncer medular de tireoide familiar / NEM tipo 2, inheritance: AD}
+- {gene: BRCA1, category: Câncer, condition: Câncer de mama e ovário hereditário, inheritance: AD}
+- {gene: BRCA2, category: Câncer, condition: Câncer de mama e ovário hereditário, inheritance: AD}
+- {gene: PALB2, category: Câncer, condition: Câncer de mama e ovário hereditário, inheritance: AD}
+- {gene: SDHD, category: Câncer, condition: Paraganglioma-feocromocitoma hereditário, inheritance: AD}
+- {gene: SDHAF2, category: Câncer, condition: Paraganglioma-feocromocitoma hereditário, inheritance: AD}
+- {gene: SDHC, category: Câncer, condition: Paraganglioma-feocromocitoma hereditário, inheritance: AD}
+- {gene: SDHB, category: Câncer, condition: Paraganglioma-feocromocitoma hereditário, inheritance: AD}
+- {gene: MAX, category: Câncer, condition: Paraganglioma-feocromocitoma hereditário, inheritance: AD}
+- {gene: TMEM127, category: Câncer, condition: Paraganglioma-feocromocitoma hereditário, inheritance: AD}
+- {gene: BMPR1A, category: Câncer, condition: Polipose juvenil, inheritance: AD}
+- {gene: SMAD4, category: Câncer, condition: Polipose juvenil / telangiectasia hemorrágica hereditária, inheritance: AD}
+- {gene: TP53, category: Câncer, condition: Síndrome de Li-Fraumeni, inheritance: AD}
+- {gene: MLH1, category: Câncer, condition: Síndrome de Lynch, inheritance: AD}
+- {gene: MSH2, category: Câncer, condition: Síndrome de Lynch, inheritance: AD}
+- {gene: MSH6, category: Câncer, condition: Síndrome de Lynch, inheritance: AD}
+- {gene: PMS2, category: Câncer, condition: Síndrome de Lynch, inheritance: AD, limitation: "Pseudogene PMS2CL dificulta a genotipagem de parte do gene."}
+- {gene: MEN1, category: Câncer, condition: Neoplasia endócrina múltipla tipo 1, inheritance: AD}
+- {gene: MUTYH, category: Câncer, condition: Polipose associada ao MUTYH, inheritance: AR, note: "Só é relatado com duas variantes P/LP; uma cópia = portador."}
+- {gene: NF2, category: Câncer, condition: Schwannomatose relacionada ao NF2, inheritance: AD}
+- {gene: STK11, category: Câncer, condition: Síndrome de Peutz-Jeghers, inheritance: AD}
+- {gene: PTEN, category: Câncer, condition: Síndrome de tumores hamartomatosos do PTEN, inheritance: AD}
+- {gene: RB1, category: Câncer, condition: Retinoblastoma, inheritance: AD}
+- {gene: TSC1, category: Câncer, condition: Complexo da esclerose tuberosa, inheritance: AD}
+- {gene: TSC2, category: Câncer, condition: Complexo da esclerose tuberosa, inheritance: AD}
+- {gene: VHL, category: Câncer, condition: Síndrome de von Hippel-Lindau, inheritance: AD}
+- {gene: WT1, category: Câncer, condition: Tumor de Wilms relacionado ao WT1, inheritance: AD}
+# ---- Cardiovascular ---------------------------------------------------------------------------
+- {gene: FBN1, category: Cardiovascular, condition: Aortopatias (síndrome de Marfan), inheritance: AD}
+- {gene: TGFBR1, category: Cardiovascular, condition: Aortopatias (Loeys-Dietz), inheritance: AD}
+- {gene: TGFBR2, category: Cardiovascular, condition: Aortopatias (Loeys-Dietz), inheritance: AD}
+- {gene: SMAD3, category: Cardiovascular, condition: Aortopatias (Loeys-Dietz), inheritance: AD}
+- {gene: ACTA2, category: Cardiovascular, condition: Aortopatias, inheritance: AD}
+- {gene: MYH11, category: Cardiovascular, condition: Aortopatias, inheritance: AD}
+- {gene: PKP2, category: Cardiovascular, condition: Cardiomiopatia arritmogênica do VD, inheritance: AD}
+- {gene: DSP, category: Cardiovascular, condition: Cardiomiopatia arritmogênica do VD (também dilatada), inheritance: AD}
+- {gene: DSC2, category: Cardiovascular, condition: Cardiomiopatia arritmogênica do VD, inheritance: AD}
+- {gene: TMEM43, category: Cardiovascular, condition: Cardiomiopatia arritmogênica do VD, inheritance: AD}
+- {gene: DSG2, category: Cardiovascular, condition: Cardiomiopatia arritmogênica do VD, inheritance: AD}
+- {gene: PLN, category: Cardiovascular, condition: Cardiomiopatia dilatada / arritmogênica (incluído na v3.3), inheritance: AD}
+- {gene: RYR2, category: Cardiovascular, condition: Taquicardia ventricular polimórfica catecolaminérgica, inheritance: AD}
+- {gene: CASQ2, category: Cardiovascular, condition: Taquicardia ventricular polimórfica catecolaminérgica, inheritance: AR}
+- {gene: TRDN, category: Cardiovascular, condition: Taquicardia ventricular polimórfica catecolaminérgica / QT longo, inheritance: AR}
+- {gene: TNNT2, category: Cardiovascular, condition: Cardiomiopatia dilatada (também hipertrófica), inheritance: AD}
+- {gene: LMNA, category: Cardiovascular, condition: Cardiomiopatia dilatada, inheritance: AD, note: "A ACMG só relata variantes com associação cardíaca."}
+- {gene: FLNC, category: Cardiovascular, condition: Cardiomiopatia dilatada (também hipertrófica), inheritance: AD}
+- {gene: TTN, category: Cardiovascular, condition: Cardiomiopatia dilatada, inheritance: AD, note: "Só variantes de perda de função (nonsense, frameshift, splicing) em éxons muito usados."}
+- {gene: BAG3, category: Cardiovascular, condition: Cardiomiopatia dilatada, inheritance: AD}
+- {gene: DES, category: Cardiovascular, condition: Cardiomiopatia dilatada, inheritance: AD}
+- {gene: RBM20, category: Cardiovascular, condition: Cardiomiopatia dilatada, inheritance: AD}
+- {gene: TNNC1, category: Cardiovascular, condition: Cardiomiopatia dilatada, inheritance: AD}
+- {gene: COL3A1, category: Cardiovascular, condition: Síndrome de Ehlers-Danlos vascular, inheritance: AD}
+- {gene: LDLR, category: Cardiovascular, condition: Hipercolesterolemia familiar, inheritance: SD}
+- {gene: APOB, category: Cardiovascular, condition: Hipercolesterolemia familiar, inheritance: AD}
+- {gene: PCSK9, category: Cardiovascular, condition: Hipercolesterolemia familiar, inheritance: AD, note: "Só variantes de ganho de função; as de perda de função (ex.: R46L) baixam o LDL."}
+- {gene: MYH7, category: Cardiovascular, condition: Cardiomiopatia hipertrófica (também dilatada), inheritance: AD}
+- {gene: MYBPC3, category: Cardiovascular, condition: Cardiomiopatia hipertrófica, inheritance: AD}
+- {gene: TNNI3, category: Cardiovascular, condition: Cardiomiopatia hipertrófica, inheritance: AD}
+- {gene: TPM1, category: Cardiovascular, condition: Cardiomiopatia hipertrófica, inheritance: AD}
+- {gene: MYL3, category: Cardiovascular, condition: Cardiomiopatia hipertrófica, inheritance: AD}
+- {gene: ACTC1, category: Cardiovascular, condition: Cardiomiopatia hipertrófica, inheritance: AD}
+- {gene: PRKAG2, category: Cardiovascular, condition: Cardiomiopatia hipertrófica, inheritance: AD}
+- {gene: MYL2, category: Cardiovascular, condition: Cardiomiopatia hipertrófica, inheritance: AD}
+- {gene: KCNQ1, category: Cardiovascular, condition: Síndrome do QT longo tipo 1, inheritance: AD}
+- {gene: KCNH2, category: Cardiovascular, condition: Síndrome do QT longo tipo 2, inheritance: AD}
+- {gene: SCN5A, category: Cardiovascular, condition: QT longo tipo 3 / síndrome de Brugada, inheritance: AD}
+- {gene: CALM1, category: Cardiovascular, condition: Síndrome do QT longo (tipos 14–16), inheritance: AD}
+- {gene: CALM2, category: Cardiovascular, condition: Síndrome do QT longo (tipos 14–16), inheritance: AD}
+- {gene: CALM3, category: Cardiovascular, condition: Síndrome do QT longo (tipos 14–16), inheritance: AD}
+# ---- Erros inatos do metabolismo --------------------------------------------------------------
+- {gene: BTD, category: Metabolismo, condition: Deficiência de biotinidase, inheritance: AR}
+- {gene: GLA, category: Metabolismo, condition: Doença de Fabry, inheritance: XL}
+- {gene: OTC, category: Metabolismo, condition: Deficiência de ornitina transcarbamilase, inheritance: XL}
+- {gene: GAA, category: Metabolismo, condition: Doença de Pompe, inheritance: AR}
+- {gene: ABCD1, category: Metabolismo, condition: Adrenoleucodistrofia ligada ao X (incluído na v3.3), inheritance: XL}
+- {gene: CYP27A1, category: Metabolismo, condition: Xantomatose cerebrotendínea (incluído na v3.3), inheritance: AR}
+# ---- Diversos ---------------------------------------------------------------------------------
+- {gene: HFE, category: Diversos, condition: Hemocromatose hereditária, inheritance: AR, report: "homozigoto:rs1800562", note: "A ACMG só relata homozigotos p.C282Y (rs1800562)."}
+- {gene: ACVRL1, category: Diversos, condition: Telangiectasia hemorrágica hereditária, inheritance: AD}
+- {gene: ENG, category: Diversos, condition: Telangiectasia hemorrágica hereditária, inheritance: AD}
+- {gene: RYR1, category: Diversos, condition: Hipertermia maligna, inheritance: AD, note: "Só variantes associadas à hipertermia maligna (reação a anestésicos)."}
+- {gene: CACNA1S, category: Diversos, condition: Hipertermia maligna, inheritance: AD}
+- {gene: HNF1A, category: Diversos, condition: Diabetes MODY, inheritance: AD}
+- {gene: RPE65, category: Diversos, condition: Retinopatia relacionada ao RPE65, inheritance: AR}
+- {gene: ATP7B, category: Diversos, condition: Doença de Wilson, inheritance: AR}
+- {gene: TTR, category: Diversos, condition: Amiloidose hereditária por transtirretina, inheritance: AD}
