@@ -8,7 +8,7 @@ CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT);
 
 -- Amostras carregadas
 CREATE TABLE samples (
-    id         TEXT PRIMARY KEY,      -- 'pai' | 'mae' | 'filho' (só quem tem arquivo em gen/)
+    id         TEXT PRIMARY KEY,      -- 'pai' | 'mae' | 'filho' (só quem tem arquivo em gen/: father, mother, me)
     label      TEXT,
     file       TEXT,
     n_rows     INTEGER,
@@ -61,7 +61,7 @@ CREATE TABLE variants (
     pai_probe     TEXT, pai_gt   TEXT, pai_dosage   INTEGER, pai_zyg   TEXT, pai_note   TEXT,
     pai_qc        TEXT,               -- confiável | confirmar | artefato provável (só quando portador)
     mae_probe     TEXT, mae_gt   TEXT, mae_dosage   INTEGER, mae_zyg   TEXT, mae_note   TEXT,
-    mae_qc        TEXT,               -- colunas da mãe ficam NULL se gen/mae.csv não existir
+    mae_qc        TEXT,               -- colunas da mãe ficam NULL se gen/mother.csv não existir
     filho_probe   TEXT, filho_gt TEXT, filho_dosage INTEGER, filho_zyg TEXT, filho_note TEXT,
     filho_qc      TEXT,
     inheritance   TEXT,               -- origem do alelo variante no filho (paterna, materna, ambígua…)

@@ -1,0 +1,8 @@
+# Copy to .privacy-terms (ignored by git) and list one private term per line.
+# Copie para .privacy-terms (ignorado pelo git) e liste um termo privado por linha.
+# tools/check_privacy.py blocks any committed file that contains one of them (case-insensitive).
+#
+# Examples / exemplos:
+# Full Name Of A Family Member
+# personal.email@example.com
+# APOE e3/e4

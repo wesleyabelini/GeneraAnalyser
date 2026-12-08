@@ -74,7 +74,7 @@ O esforço está indicado como P (dias), M (1–2 semanas) e G (mais de 2 semana
 ### P0 — Pré-requisitos para publicar no GitHub
 
 1. **N amostras + pedigree (L1) — G.** *Passo intermediário feito:* a mãe entra como terceira amostra opcional
-   (`gen/mae.csv`), com transmissão por trio (`can_transmit` + `transmission`), QC por dupla e de trio
+   (`gen/mother.csv`), com transmissão por trio (`can_transmit` + `transmission`), QC por dupla e de trio
    (`duo_qc`, `trio_qc`) e a UI lendo a família do banco. O que falta é generalizar além desses três papéis. Trocar `pai`/`filho` por amostras arbitrárias descritas em um arquivo PED/YAML
    (`id`, `pai`, `mãe`, `sexo` opcional). No banco, sair das colunas por pessoa para uma tabela longa
    `variant_calls(variant_id, sample_id, gt, dosage, zyg, qc, note)`. A transmissão passa a ser calculada por trio ou duo
@@ -194,7 +194,7 @@ Ordem combinada, depois dos painéis em YAML, de Características e de Portador/
 - [ ] Ideias anotadas na discussão: tipagem sanguínea ABO (o alelo O é um indel, codificação I/D pouco confiável no chip);
       SNPedia só como link (licença CC BY-NC-SA, não redistribuir os dados no repositório).
 
-### Pendências para quando chegar o arquivo da mãe (`gen/mae.csv`)
+### Pendências para quando chegar o arquivo da mãe (`gen/mother.csv`)
 
 O suporte ao trio está implementado, mas foi testado só com uma mãe sintética. Com o arquivo real:
 

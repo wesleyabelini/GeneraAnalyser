@@ -1,7 +1,7 @@
 """
 process_genome.py — pipeline local de ingestão, anotação e auditoria.
 
-Entrada : gen/filho.csv + gen/pai.csv e/ou gen/mae.csv   (RSID,CHROMOSOME,POSITION,RESULT; GRCh37)
+Entrada : gen/me.csv (filho) + gen/father.csv (pai) e/ou gen/mother.csv (mãe)   (RSID,CHROMOSOME,POSITION,RESULT; GRCh37)
           O filho é o probando; cada genitor é opcional. Com os três (trio) a origem de cada alelo é resolvida.
 Refs    : data/refs/*  (baixadas por download_refs.py — dados públicos)
 Saída   : data/genome.db  (SQLite)
@@ -17,7 +17,7 @@ Etapas
 100% offline: nenhum dado pessoal é enviado para fora da máquina.
 
 Uso:
-    py backend/process_genome.py [--pai gen/pai.csv] [--mae gen/mae.csv] [--filho gen/filho.csv] [--db data/genome.db]
+    py backend/process_genome.py [--father gen/father.csv] [--mother gen/mother.csv] [--me gen/me.csv] [--db data/genome.db]
 """
 from __future__ import annotations
 
@@ -47,6 +47,8 @@ FAMILY = ("pai", "mae", "filho")
 PARENTS = ("pai", "mae")
 LABELS = {"pai": "Pai", "mae": "Mãe", "filho": "Filho"}
 OF = {"pai": "do pai", "mae": "da mãe", "filho": "do filho"}
+# Nomes dos arquivos de entrada em gen/ e das opções de linha de comando (em inglês).
+INPUT_NAMES = {"pai": "father", "mae": "mother", "filho": "me"}
 CHROMS = [str(i) for i in range(1, 23)] + ["X", "Y", "MT"]
 COMP = str.maketrans("ACGT", "TGCA")
 SNV_LETTERS = set("ACGT")
@@ -1201,8 +1203,9 @@ def main() -> None:
     global DB_PATH
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for s in FAMILY:
-        ap.add_argument(f"--{s}", default=str(ROOT / "gen" / f"{s}.csv"),
-                        help=f"CSV {OF[s]} (padrão gen/{s}.csv{'' if s == 'filho' else '; opcional'})")
+        name = INPUT_NAMES[s]
+        ap.add_argument(f"--{name}", dest=s, default=str(ROOT / "gen" / f"{name}.csv"),
+                        help=f"CSV {OF[s]} (padrão gen/{name}.csv{'' if s == 'filho' else '; opcional'})")
     ap.add_argument("--db", default=str(DB_PATH), help="banco de saída (padrão data/genome.db)")
     args = ap.parse_args()
     DB_PATH = Path(args.db)
@@ -1217,7 +1220,7 @@ def main() -> None:
     if not paths["filho"].exists():
         sys.exit(f"Arquivo do filho não encontrado: {paths['filho']}")
     if not any(paths[p].exists() for p in PARENTS):
-        sys.exit("É preciso pelo menos um genitor (gen/pai.csv ou gen/mae.csv).")
+        sys.exit("É preciso pelo menos um genitor (gen/father.csv ou gen/mother.csv).")
     for p in PARENTS:
         if not paths[p].exists():
             log(f"{LABELS[p]}: {paths[p]} não encontrado — análise sem {LABELS[p].lower()}")

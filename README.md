@@ -1,130 +1,192 @@
-# GeneraAnalyser — Navegador de Genômica Pessoal Local
+# GeneraAnalyser — a local personal-genomics browser
 
-Visualização, exploração clínica e anotação de dados de microarranjo de uma família (Pai, Mãe e Filho), **100% offline**.
-Os genótipos nunca saem da máquina: o servidor escuta só em `127.0.0.1` e o LLM é acessado só via loopback
-(`llm.py` recusa URLs que não sejam locais). A internet só é usada uma vez, para baixar bases públicas.
+**English** · [Português](README.pt-BR.md)
 
-## Como rodar
+Visualize, annotate and study **genotyping-array** data (GRCh37/hg19) for a family: you, your father and your mother.
+Everything runs **100% offline** on your own machine.
 
-```powershell
-.\start.ps1          # faz tudo na 1ª vez e abre http://127.0.0.1:8000
+> **Not a medical device.** This is an educational and exploratory tool. Genotyping arrays have a high false-positive
+> rate for rare variants (Weedon et al., *BMJ* 2021). Nothing here is a diagnosis: confirm any finding with a clinical
+> test and a genetics professional.
+
+## Privacy
+
+- Genotypes **never leave your machine**. The server listens on `127.0.0.1` only, the frontend uses no CDN or telemetry,
+  and the local LLM (Ollama) is only accepted on a loopback address (`backend/llm.py` refuses anything else).
+- The internet is used exactly once, by `backend/download_refs.py`, to download **public** reference databases (ClinVar,
+  RefSeq, cytoBand, PharmGKB). None of your data is sent anywhere.
+- `gen/` (your files) and `data/` (the generated database) are git-ignored, as is any `.csv`, `.vcf` or `.db` file.
+- `tools/check_privacy.py` blocks commits that contain genetic data, notebook outputs, personal paths or any term you list
+  in `.privacy-terms`. It runs on GitHub Actions on every push; install it as a local hook too (see below).
+
+## Features
+
+| tab | what it shows |
+|---|---|
+| Overview | ideogram with each person's variants, call rate, inferred sex, chip |
+| Neuro / early-onset Alzheimer's | audit of PSEN1, APP, PSEN2 and APOE: array coverage, blind spots, APOE haplotype |
+| Pharmacogenomics | PharmGKB clinical annotations (levels 1A–2B) with each person's genotype text |
+| Metabolism, Traits | marker panels (YAML) with evidence level and interpretation per allele copy number |
+| Clinical genes | ACMG SF v3.3 (84 genes) and recessive carrier screening: coverage and status per person |
+| ClinVar | every annotated variant, with search, filters and per-call QC |
+| Inheritance | parent of origin for each allele, duo and trio QC, Mendelian errors |
+| Chat | questions to a local LLM, with context built from your own database (local RAG) |
+| Learn | step-by-step calculations, glossary, read-only SQL console and 16 exercises |
+
+The user interface is in Brazilian Portuguese.
+
+## Requirements
+
+- Python 3.10+ (on Windows the `py` launcher; on Linux/macOS replace `py` with `python3`)
+- Node.js 18+ (to build the frontend)
+- Optional: [Ollama](https://ollama.com) with a model of up to ~8B parameters for the chat
+
+## Your files
+
+Put the genotyping CSVs in `gen/` with these names:
+
+| file | who | required |
+|---|---|---|
+| `gen/me.csv` | you (the proband; "filho" in the UI) | yes |
+| `gen/father.csv` | your father | at least one parent |
+| `gen/mother.csv` | your mother | at least one parent |
+
+Expected format (Genera export; GRCh37 coordinates):
+
+```
+RSID,CHROMOSOME,POSITION,RESULT
+rs123,1,123456,AG          (fictitious row, only to show the format)
 ```
 
-Ou passo a passo:
+Affymetrix/Axiom (`Affx-…`) and Illumina (`ilmnseq_rs…`) probe IDs are normalized to rsIDs, and each person may have
+been genotyped on a different chip. Other formats (23andMe, AncestryDNA, VCF) are not supported yet (see
+[docs/ROADMAP.md](docs/ROADMAP.md), in Portuguese).
+
+With only one parent (a duo), the origin of an allele can only be inferred by exclusion and many loci stay "ambiguous".
+With a **trio**, the origin is resolved whenever at least one parent is homozygous, and QC adds the trio Mendelian error
+rate, X and mitochondrial concordance with the mother, and *de novo* candidates (on an array, almost always a genotyping
+error).
+
+## Running
+
+Windows, all in one:
+
+```powershell
+.\start.ps1      # downloads references, processes genomes and builds the frontend (only what is missing); opens http://127.0.0.1:8000
+```
+
+Step by step (any OS):
 
 ```powershell
 py -m pip install -r backend\requirements.txt
-py backend\download_refs.py        # ClinVar GRCh37, RefSeq hg19, cytoBand, PharmGKB (~210 MB, uma vez)
-py backend\process_genome.py       # gera data\genome.db (~1 min)
+py backend\download_refs.py        # ClinVar GRCh37, RefSeq hg19, cytoBand, PharmGKB (~210 MB, once)
+py backend\process_genome.py       # builds data\genome.db (~1 min)
 cd frontend; npm install; npm run build; cd ..
 py -m uvicorn server:app --app-dir backend --host 127.0.0.1 --port 8000
 ```
 
-### Família: pai, mãe e filho
+Other paths: `py backend\process_genome.py --father X.csv --mother Y.csv --me Z.csv --db out.db`.
+`start.ps1` reprocesses automatically when a CSV in `gen/` or a YAML panel is newer than the database.
 
-O filho é obrigatório; cada genitor é opcional. Coloque os CSVs da Genera em `gen/` com estes nomes:
+LLM: `ollama pull <model>`; pick the model in the top bar or through the `LLM_MODEL` and `OLLAMA_URL` (loopback only)
+environment variables.
 
-| arquivo | papel |
-|---|---|
-| `gen/filho.csv` | probando (obrigatório) |
-| `gen/pai.csv` | pai (opcional) |
-| `gen/mae.csv` | mãe (opcional) |
+Frontend with hot reload: `cd frontend; npm run dev` → http://127.0.0.1:5173 (proxies `/api` → :8000).
 
-Com só um genitor (duo), a origem de um alelo do filho sai por exclusão e muitos locos ficam "ambíguos". Com o
-**trio**, a origem é resolvida sempre que pelo menos um genitor é homozigoto, e o QC passa a mostrar o erro mendeliano
-do trio, a concordância do X e da mitocôndria com a mãe e os candidatos *de novo* (num chip, quase sempre erro).
-Ao adicionar um arquivo, o `start.ps1` percebe que ele é mais novo que o banco e reprocessa
-(ou rode `py backend\process_genome.py`). Caminhos diferentes: `--pai`, `--mae`, `--filho`.
+## Thematic panels (`panels/*.yaml`)
 
-### Painéis temáticos (`panels/*.yaml`)
+The Metabolism, Traits and Clinical genes tabs are generated from YAML files: a new panel is a new file, no code needed.
 
-As abas Metabolismo, Características e Genes clínicos são geradas a partir de arquivos YAML: criar uma sessão nova é
-escrever um arquivo, sem programar. Dois tipos:
-
-- `kind: markers` — SNPs com alelo de efeito (fita + do GRCh37), nível de evidência (`forte`/`moderada`/`fraca`) e um texto
-  para 0, 1 e 2 cópias. Ex.: `metabolismo.yaml`, `caracteristicas.yaml`.
-- `kind: genes` — genes auditados: sondas do chip, variantes P/LP do ClinVar cobertas e status por pessoa ("a confirmar",
-  "portador", "só artefatos", "nada detectado"), com a regra de relato de cada gene (dominante, recessivo, só homozigoto).
-  Ex.: `acmg_sf.yaml` (ACMG SF v3.3, 84 genes), `portador.yaml` (doenças recessivas).
+- `kind: markers`: SNPs with an effect allele (GRCh37 + strand), evidence level (`forte`/`moderada`/`fraca`, i.e.
+  strong/moderate/weak) and a text for 0, 1 and 2 copies. Palindromic SNPs (A/T, C/G) are rejected unless the marker
+  declares `palindrome_ok: true`.
+- `kind: genes`: audited genes (array probes, covered ClinVar P/LP variants and a status per person), with each gene's
+  reporting rule (dominant, recessive, homozygous only).
 
 ```powershell
-py backend\panel_defs.py      # valida os YAML e mostra um resumo (erros explicam o que corrigir)
+py backend\panel_defs.py      # validates the YAML files and prints a summary
 ```
 
-O `start.ps1` reprocessa sozinho quando um YAML é mais novo que o banco. SNPs palindrômicos (A/T, C/G) são recusados, a
-menos que o marcador declare `palindrome_ok: true`.
+## Learning track
 
-### Trilha de aprendizado
+The app doubles as bioinformatics study material:
 
-A aba **Aprender** e o **modo estudo** transformam o app em material de estudo de bioinformática:
-
-- **Como chegamos aqui**: no detalhe de cada variante (e no APOE), o passo a passo do cálculo, da linha bruta do CSV até a
-  dosagem, a herança e o QC, com o código-fonte da função do pipeline que fez cada passo.
-- **Glossário**: com o modo estudo ligado, termos sublinhados mostram a definição e um link para a fonte oficial.
-- **Console SQL**: consultas somente leitura sobre o `genome.db`, com 16 exercícios corrigidos automaticamente.
-- **Notebooks** (`notebooks/`): refazem os painéis com pandas.
+- **How we got here**: in each variant's detail view, the calculation step by step (from the raw CSV line to dosage,
+  inheritance and QC), with the source code of the pipeline function behind each step.
+- **Glossary**: in study mode, underlined terms show a definition and an official source.
+- **SQL console**: read-only queries on `genome.db`, with 16 auto-graded exercises.
+- **Notebooks** (`notebooks/`): rebuild the panels with pandas.
 
 ```powershell
 py -m pip install -r notebooks\requirements.txt
 py -m jupyter lab notebooks
 ```
 
-As saídas dos notebooks mostram os seus genótipos: limpe-as antes de compartilhar
-(`py -m jupyter nbconvert --clear-output --inplace notebooks\*.ipynb`).
+Notebook outputs show your genotypes. Clear them before committing
+(`py -m jupyter nbconvert --clear-output --inplace notebooks\*.ipynb`); the privacy check blocks the commit if you forget.
 
-Desenvolvimento do frontend com hot reload: `cd frontend; npm run dev` → http://127.0.0.1:5173 (proxy `/api` → :8000).
+## Contributing without leaking data
 
-LLM: qualquer modelo do Ollama (`ollama pull llama3.1`). Seleção na barra superior ou por variáveis de ambiente
-`LLM_MODEL` / `OLLAMA_URL`. Sem um modelo `llama*` instalado, usa o primeiro disponível.
+```powershell
+py tools\check_privacy.py --install-hook   # once per clone: runs the check before every commit
+copy .privacy-terms.example .privacy-terms # optional: names, e-mails and results that must never be committed
+py tools\check_privacy.py                  # manual check of what is staged/tracked
+```
 
-## Estrutura
+Before your first push, check `git status`: `gen/`, `data/` and `CLAUDE.md` must not show up. Data that lands in a
+commit stays in the history even after it is deleted.
+
+## Layout
 
 ```
-gen/                      filho.csv + pai.csv e/ou mae.csv (entradas — fora do git)
-data/refs/                bases públicas baixadas
-data/genome.db            SQLite gerado
+gen/                      me.csv + father.csv and/or mother.csv (inputs; git-ignored)
+data/                     refs/ (downloaded public databases) and genome.db (generated SQLite); git-ignored
 backend/
-  download_refs.py        download único das referências
-  process_genome.py       ETAPA 1: parser, ClinVar, auditoria EOAD, herança, PGx, metabolismo, QC
-  panels.py               coordenadas EOAD/APOE
-  panel_defs.py           carrega e valida os painéis YAML
-  schema.sql              schema do SQLite
-  llm.py                  ETAPA 3: wrapper Ollama (streaming, prompts, só loopback)
-  server.py               API FastAPI + RAG local + links (ETAPA 2) + serve o frontend
-  learn.py, exercises.py  trilha de aprendizado: passo a passo, console SQL, exercícios
-panels/                   painéis YAML (metabolismo, características, ACMG SF, portador)
-notebooks/                notebooks didáticos (pandas)
-frontend/src/
-  panels/                 Overview (ideograma), Neuro/EOAD, PGx, Metabolismo, ClinVar, Herança, Chat, Aprender
-  components/             Ideogram, VariantTable, VariantDrawer, LlmStream, HowComputed, Term, ui
+  download_refs.py        one-off download of the public references
+  process_genome.py       pipeline: parser, ClinVar, EOAD audit, inheritance, PGx, panels, QC
+  panels.py, panel_defs.py   EOAD/APOE coordinates; YAML panel loading and validation
+  schema.sql              SQLite schema
+  llm.py                  Ollama wrapper (streaming, prompts, loopback only)
+  server.py               FastAPI API + local RAG + serves the frontend
+  learn.py, exercises.py  learning track: step by step, SQL console, exercises
+panels/                   YAML panels
+notebooks/                teaching notebooks (committed without outputs)
+tools/check_privacy.py    privacy check (local hook + GitHub Actions)
+frontend/src/             React 18 + Vite + Tailwind 4 + TypeScript
+docs/ROADMAP.md           roadmap (Portuguese)
 ```
 
-## Banco de dados (`data/genome.db`)
+## Database (`data/genome.db`)
 
-| tabela | conteúdo |
+| table | contents |
 |---|---|
-| `samples` | chip, call rate, sexo inferido, estatísticas |
-| `genotypes` | todos os genótipos brutos (consulta de qualquer rsID) |
-| `variants` | base leve: sondas com anotação ClinVar relevante + genes EOAD, com genótipo/dosagem/QC de cada pessoa (`pai_*`, `mae_*`, `filho_*`; NULL para quem não foi carregado) e origem do alelo no filho |
-| `variants_fts` | busca textual (gene, condição, consequência) |
-| `pgx` | anotações clínicas PharmGKB nível 1A–3 com o texto do genótipo de cada pessoa |
-| `panels`, `panel_markers`, `panel_genes` | painéis YAML: metadados, marcadores por pessoa e auditoria de genes |
-| `metabolism` | view do painel de metabolismo (compatibilidade) |
-| `reports` | JSON da auditoria EOAD e do QC hereditário (uma dupla por genitor + trio) |
-| `genes`, `cytobands` | RefSeq hg19 e bandas para o ideograma |
+| `samples` | chip, call rate, inferred sex, statistics |
+| `genotypes` | every raw genotype |
+| `variants` | probes with relevant ClinVar annotation + EOAD genes; genotype, dosage and QC per person (`pai_*`, `mae_*`, `filho_*`; NULL for anyone not loaded) and allele origin |
+| `variants_fts` | full-text search (gene, condition, consequence) |
+| `pgx` | PharmGKB annotations with each person's genotype text |
+| `panels`, `panel_markers`, `panel_genes` | YAML panels |
+| `reports` | JSON for the EOAD audit and inheritance QC |
+| `genes`, `cytobands` | RefSeq hg19 and bands for the ideogram |
 
-## Decisões e ressalvas importantes
+Internally, people are identified as `pai` (father), `mae` (mother) and `filho` (child/proband) in columns and in the
+API; the English names apply to input files and command-line options.
 
-- **Chips diferentes**: cada membro da família pode ter sido genotipado num chip diferente (Affymetrix/Axiom, com IDs
-  `Affx-…`, ou Illumina, com IDs `ilmnseq_rs…`), e só uma parte das posições é comum aos dois. A busca é por rsID
-  normalizado (`ilmnseq_rs123` → `rs123`) e, em seguida, por posição.
-- **QC por chamada** (`confiável` / `confirmar` / `artefato provável`): microarranjos têm alta taxa de falso-positivo
-  para variantes ultrarraras. São marcadas como artefato: homozigotos para variantes P/LP raras, indels raros (a
-  codificação `I`/`D` do chip é inconsistente nesses locos), heterozigose em X fora da PAR num indivíduo XY,
-  inconsistência mendeliana e alelo fora do REF/ALT. Ficam ocultas por padrão (opção "mostrar artefatos").
-- **APOE**: depende de rs429358 e rs7412, que nem todo chip mede. Quando o chip do filho não tem esses SNPs, o APOE
-  dele não é determinável, e o app mostra o que dá para concluir a partir dos genitores: os alelos que cada um pode
-  ter transmitido e, se os dois tiverem APOE determinável, as combinações possíveis para o filho.
-- **Pontos cegos EOAD**: são calculados contra o transcrito canônico (MANE) e contra todas as variantes P/LP do
-  ClinVar em PSEN1/APP/PSEN2/APOE. A cobertura de um microarranjo nesses genes é mínima. Para investigar
-  Alzheimer familiar precoce, o exame indicado é o sequenciamento clínico desses genes, com aconselhamento genético.
+## Design decisions and caveats
+
+- **Per-call QC** (`confiável` reliable / `confirmar` to confirm / `artefato provável` likely artifact): homozygous rare
+  P/LP variants, rare indels (the array's `I`/`D` coding is inconsistent), heterozygous X calls outside the PAR in an XY
+  individual, Mendelian inconsistencies and alleles outside REF/ALT are flagged as artifacts and hidden by default.
+- **APOE** depends on rs429358 and rs7412, which not every array measures. When they are missing, the app shows what can
+  be inferred from the parents.
+- **Blind spots**: array coverage of genes such as PSEN1/APP/PSEN2 is minimal. To investigate familial early-onset
+  Alzheimer's disease, the appropriate test is clinical sequencing, with genetic counseling.
+
+## Data sources
+
+ClinVar (NCBI), RefSeq and cytoBand (UCSC, hg19), PharmGKB/ClinPGx (CC BY-SA 4.0), ACMG SF v3.3 (Miller et al., *Genet Med*
+2023). Each database has its own license; they are downloaded by the user and not redistributed here.
+
+## License
+
+[MIT](LICENSE).

@@ -1,13 +1,33 @@
-# Dados genéticos pessoais e derivados — NUNCA versionar
+# Personal genetic data and anything derived from it: NEVER commit
+# Dados genéticos pessoais e derivados: NUNCA versionar
 gen/
 data/
 *.csv
+*.tsv
+*.vcf
+*.vcf.gz
+*.bcf
+*.bam
+*.cram
 *.db
-# Documentação local para o Claude Code
+*.db-*
+*.sqlite
+*.sqlite3
+*.parquet
+*.feather
+*.pkl
+# Local list of private terms used by tools/check_privacy.py (names, e-mails, results)
+.privacy-terms
+.env
+
+# Local notes for Claude Code / anotações locais
 CLAUDE.md
 .claude/
+
 # Build / deps
 frontend/node_modules/
 frontend/dist/
+frontend/*.tsbuildinfo
 __pycache__/
 .ipynb_checkpoints/
+.venv/

@@ -4,7 +4,7 @@ import { samplesFor } from "./format";
 
 /** Estado global: família carregada, perfil (Pai/Mãe/Filho/Comparativo), artefatos, modo estudo e o drawer de detalhes. */
 interface Store {
-  /** amostras presentes no banco (pai, mãe, filho — a mãe só se gen/mae.csv existir) */
+  /** amostras presentes no banco (pai, mãe, filho — a mãe só se gen/mother.csv existir) */
   family: Sample[];
   /** amostras exibidas no perfil atual */
   shown: Sample[];

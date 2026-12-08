@@ -70,7 +70,7 @@ export function InheritancePanel() {
         {data.qc.note}{" "}
         {trio
           ? "Com o trio, cada alelo do filho é atribuído ao pai ou à mãe sempre que pelo menos um deles é homozigoto. Só fica ambíguo quando os três são heterozigotos."
-          : `Só ${duos.map(([p]) => SAMPLE_LABEL[p].toLowerCase()).join(" e ")} foi genotipado(a): a origem de um alelo só é resolvida por exclusão (filho heterozigoto e genitor homozigoto, ${fmtPos(duos[0]?.[1].phase_informative ?? 0)} posições). Ao incluir gen/mae.csv (ou gen/pai.csv) e reprocessar, o app passa a analisar o trio.`}
+          : `Só ${duos.map(([p]) => SAMPLE_LABEL[p].toLowerCase()).join(" e ")} foi genotipado(a): a origem de um alelo só é resolvida por exclusão (filho heterozigoto e genitor homozigoto, ${fmtPos(duos[0]?.[1].phase_informative ?? 0)} posições). Ao incluir gen/mother.csv (ou gen/father.csv) e reprocessar, o app passa a analisar o trio.`}
       </Callout>
 
       <section className="card p-4">
