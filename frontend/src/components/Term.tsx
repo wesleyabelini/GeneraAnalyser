@@ -2,6 +2,7 @@ import { BookOpen, ExternalLink } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { GLOSSARY } from "../lib/glossary";
+import { t } from "../lib/i18n";
 import { useStore } from "../lib/store";
 
 /**
@@ -41,7 +42,7 @@ export function Term({ k, children }: { k: string; children?: ReactNode }) {
           {g.more && <p className="mt-1.5 leading-relaxed text-slate-400">{g.more}</p>}
           <a href={g.source.url} target="_blank" rel="noreferrer noopener"
             className="mt-2 inline-flex items-center gap-1 text-indigo-300 hover:text-indigo-200">
-            Fonte: {g.source.label} <ExternalLink size={11} />
+            {t("Fonte", "Source")}: {g.source.label} <ExternalLink size={11} />
           </a>
         </div>,
         document.body,

@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, ChevronDown, ChevronRight, Code2, Footprin
 import { useState, type ReactNode } from "react";
 import { api, type CodeRef, type Sample, type TraceStep } from "../lib/api";
 import { SAMPLE_COLOR, SAMPLE_LABEL } from "../lib/format";
+import { t } from "../lib/i18n";
 import { useStore } from "../lib/store";
 import { useAsync } from "../lib/useAsync";
 import { Spinner } from "./ui";
@@ -10,7 +11,7 @@ import { Spinner } from "./ui";
 export function HowComputedVariant({ id }: { id: number }) {
   const [open, setOpen] = useState(false);
   return (
-    <Collapsible open={open} setOpen={setOpen} title="Como chegamos aqui" sub="do arquivo bruto até a dosagem, a herança e o QC">
+    <Collapsible open={open} setOpen={setOpen} title={t("Como chegamos aqui", "How we got here")} sub={t("do arquivo bruto até a dosagem, a herança e o QC", "from the raw file to dosage, inheritance and QC")}>
       {open && <VariantTraceBody id={id} />}
     </Collapsible>
   );
@@ -20,14 +21,15 @@ function VariantTraceBody({ id }: { id: number }) {
   const { data, loading, error } = useAsync(() => api.traceVariant(id), [id]);
   const { family } = useStore();
   const [sample, setSample] = useState<Sample>(family[0]);
-  if (loading) return <Spinner label="Recalculando com o código do pipeline…" />;
+  if (loading) return <Spinner label={t("Recalculando com o código do pipeline…", "Recomputing with the pipeline code…")} />;
   if (error || !data) return <div className="text-xs text-red-300">{error}</div>;
   const cur = data.samples.find((s) => s.sample === sample) ?? data.samples[0];
   return (
     <div className="space-y-3">
       <p className="text-xs text-slate-400">
-        Cada passo foi recalculado agora com as mesmas funções de <code className="text-slate-300">backend/process_genome.py</code> que
-        geraram o banco. Clique em "ver código" para ler a função.
+        {t("Cada passo foi recalculado agora com as mesmas funções de ", "Each step was just recomputed with the same functions from ")}
+        <code className="text-slate-300">backend/process_genome.py</code>
+        {t(' que geraram o banco. Clique em "ver código" para ler a função.', ' that built the database. Click "view code" to read the function.')}
       </p>
       <SampleSwitch value={sample} onChange={setSample} />
       <Steps steps={cur.steps} code={data.code} />
@@ -41,7 +43,7 @@ function VariantTraceBody({ id }: { id: number }) {
 export function HowComputedApoe() {
   const [open, setOpen] = useState(false);
   return (
-    <Collapsible open={open} setOpen={setOpen} title="Como chegamos aqui" sub="de dois SNPs ao haplótipo ε2/ε3/ε4">
+    <Collapsible open={open} setOpen={setOpen} title={t("Como chegamos aqui", "How we got here")} sub={t("de dois SNPs ao haplótipo ε2/ε3/ε4", "from two SNPs to the ε2/ε3/ε4 haplotype")}>
       {open && <ApoeTraceBody />}
     </Collapsible>
   );
@@ -61,9 +63,9 @@ function ApoeTraceBody() {
         <Steps steps={cur.steps} code={data.code} />
       </div>
       <div>
-        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Tabela de haplótipos</div>
+        <div className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">{t("Tabela de haplótipos", "Haplotype table")}</div>
         <table className="w-full rounded-lg bg-slate-900 font-mono text-xs">
-          <thead><tr className="text-slate-500"><th className="px-2 py-1 text-left">rs429358</th><th className="px-2 py-1 text-left">rs7412</th><th className="px-2 py-1 text-left">alelo</th></tr></thead>
+          <thead><tr className="text-slate-500"><th className="px-2 py-1 text-left">rs429358</th><th className="px-2 py-1 text-left">rs7412</th><th className="px-2 py-1 text-left">{t("alelo", "allele")}</th></tr></thead>
           <tbody>
             {data.table.map((r) => (
               <tr key={r.haplotipo} className="border-t border-slate-800"><td className="px-2 py-1">{r.rs429358}</td><td className="px-2 py-1">{r.rs7412}</td><td className="px-2 py-1 text-indigo-300">{r.haplotipo}</td></tr>
@@ -71,7 +73,8 @@ function ApoeTraceBody() {
           </tbody>
         </table>
         <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
-          Cada cromossomo carrega uma letra de cada SNP. A combinação das duas letras num mesmo cromossomo é o haplótipo.
+          {t("Cada cromossomo carrega uma letra de cada SNP. A combinação das duas letras num mesmo cromossomo é o haplótipo.",
+            "Each chromosome carries one letter of each SNP. The combination of the two letters on the same chromosome is the haplotype.")}
         </p>
       </div>
     </div>
@@ -142,7 +145,7 @@ function Step({ n, st, code }: { n: number; st: TraceStep; code?: CodeRef }) {
       {code && (
         <div className="mt-1">
           <button onClick={() => setShowCode(!showCode)} className="inline-flex items-center gap-1 text-[11px] text-indigo-300 hover:text-indigo-200">
-            <Code2 size={12} /> {showCode ? "ocultar código" : `ver código: ${code.name}()`}
+            <Code2 size={12} /> {showCode ? t("ocultar código", "hide code") : `${t("ver código", "view code")}: ${code.name}()`}
           </button>
           {showCode && <CodeBlock c={code} />}
         </div>

@@ -143,3 +143,7 @@ CREATE VIEW metabolism AS
 
 -- Relatórios consolidados em JSON (auditoria EOAD; QC de herança por dupla genitor→filho e do trio)
 CREATE TABLE reports (name TEXT PRIMARY KEY, json TEXT);
+
+-- Traduções dos textos gerados pelo pipeline (backend/i18n.py). As tabelas guardam o português;
+-- com ?lang=en a API troca cada texto pelo inglês (busca exata). Valores-chave (QC, nível, evidência) não entram aqui.
+CREATE TABLE i18n (pt TEXT PRIMARY KEY, en TEXT NOT NULL);

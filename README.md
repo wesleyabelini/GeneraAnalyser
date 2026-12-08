@@ -33,7 +33,9 @@ Everything runs **100% offline** on your own machine.
 | Chat | questions to a local LLM, with context built from your own database (local RAG) |
 | Learn | step-by-step calculations, glossary, read-only SQL console and 16 exercises |
 
-The user interface is in Brazilian Portuguese.
+The interface is available in **English and Brazilian Portuguese**: use the PT/EN switch in the top bar (the choice is
+remembered by the browser; the first visit follows the browser language). Panels, notes, step-by-step explanations,
+exercises and LLM answers follow the selected language.
 
 ## Requirements
 
@@ -102,6 +104,8 @@ The Metabolism, Traits and Clinical genes tabs are generated from YAML files: a 
   declares `palindrome_ok: true`.
 - `kind: genes`: audited genes (array probes, covered ClinVar P/LP variants and a status per person), with each gene's
   reporting rule (dominant, recessive, homozygous only).
+- Every text field takes an English translation in a sibling field with the `_en` suffix (`title_en`, `name_en`,
+  `interp_en`, `condition_en`…). The validator lists any text still missing a translation.
 
 ```powershell
 py backend\panel_defs.py      # validates the YAML files and prints a summary

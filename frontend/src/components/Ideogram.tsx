@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { Band, Bin, Sample } from "../lib/api";
 import { fmtMb, SAMPLE_LABEL } from "../lib/format";
+import { t } from "../lib/i18n";
 import { useStore } from "../lib/store";
 
 export const CHROMS = [...Array.from({ length: 22 }, (_, i) => String(i + 1)), "X", "Y"];
@@ -13,9 +14,9 @@ const STAIN: Record<string, string> = {
 /** Escala térmica: 0 → transparente; poucos → âmbar; muitos/PLP → vermelho. */
 export function heat(n: number, max: number) {
   if (!n) return "transparent";
-  const t = Math.min(1, Math.log1p(n) / Math.log1p(Math.max(max, 2)));
-  const h = 48 - 48 * t; // 48 (âmbar) → 0 (vermelho)
-  return `hsl(${h} 95% ${60 - 12 * t}%)`;
+  const f = Math.min(1, Math.log1p(n) / Math.log1p(Math.max(max, 2)));
+  const h = 48 - 48 * f; // 48 (âmbar) → 0 (vermelho)
+  return `hsl(${h} 95% ${60 - 12 * f}%)`;
 }
 
 export function chromLengths(bands: Band[]) {
@@ -62,7 +63,7 @@ export function Ideogram({ bands, bins, binSize, onSelect, selected }: Props) {
 
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full select-none" role="img" aria-label="Ideograma cromossômico">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full select-none" role="img" aria-label={t("Ideograma cromossômico", "Chromosome ideogram")}>
         {CHROMS.map((c, i) => {
           const cx = i * colW + colW / 2;
           const h = (len[c] ?? 0) * scale;
@@ -108,10 +109,10 @@ export function Ideogram({ bands, bins, binSize, onSelect, selected }: Props) {
           style={{ left: hover.x + 12, top: hover.y + 12 }}>
           <div className="font-semibold">chr{hover.chrom}: {fmtMb(hover.bin.start)}–{fmtMb(hover.bin.end)}</div>
           {samples.map((s: Sample) => (
-            <div key={s} className="text-slate-300">{SAMPLE_LABEL[s]}: {(hover.bin as any)[s] ?? 0} variantes relevantes
+            <div key={s} className="text-slate-300">{SAMPLE_LABEL[s]}: {(hover.bin as any)[s] ?? 0} {t("variantes relevantes", "relevant variants")}
               {(hover.bin as any)[`${s}_plp`] ? ` (${(hover.bin as any)[`${s}_plp`]} P/LP)` : ""}</div>
           ))}
-          <div className="text-slate-500">{hover.bin.annotated ?? 0} sondas com anotação ClinVar</div>
+          <div className="text-slate-500">{hover.bin.annotated ?? 0} {t("sondas com anotação ClinVar", "probes with ClinVar annotation")}</div>
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import type { Variant } from "../lib/api";
 import { fmtPos } from "../lib/format";
+import { t } from "../lib/i18n";
 import { useStore } from "../lib/store";
 import { Term } from "./Term";
 import { Genotype, SampleTag, SigBadge, Stars } from "./ui";
@@ -8,18 +9,18 @@ import { Genotype, SampleTag, SigBadge, Stars } from "./ui";
 export function VariantTable({ items, showInheritance = true, empty }: { items: Variant[]; showInheritance?: boolean; empty?: string }) {
   const { profile, shown, openVariant } = useStore();
   const samples = shown;
-  if (!items.length) return <div className="p-6 text-center text-sm text-slate-500">{empty ?? "Nenhuma variante com os filtros atuais."}</div>;
+  if (!items.length) return <div className="p-6 text-center text-sm text-slate-500">{empty ?? t("Nenhuma variante com os filtros atuais.", "No variants match the current filters.")}</div>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead className="border-b border-slate-800 bg-slate-900/80">
           <tr>
             <th className="th">Gene / <Term k="rsid">rsID</Term></th>
-            <th className="th"><Term k="grch37">Posição</Term></th>
+            <th className="th"><Term k="grch37">{t("Posição", "Position")}</Term></th>
             <th className="th"><Term k="clinvar">ClinVar</Term></th>
-            <th className="th min-w-[220px]">Condição</th>
+            <th className="th min-w-[220px]">{t("Condição", "Condition")}</th>
             {samples.map((s) => <th key={s} className="th"><SampleTag s={s} /></th>)}
-            {showInheritance && profile === "compare" && <th className="th"><Term k="mendel">Herança no filho</Term></th>}
+            {showInheritance && profile === "compare" && <th className="th"><Term k="mendel">{t("Herança no filho", "Inheritance in the child")}</Term></th>}
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-800/70">

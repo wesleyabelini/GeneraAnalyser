@@ -33,7 +33,9 @@ família: você, seu pai e sua mãe. Tudo roda **100% offline** na sua máquina.
 | Chat | perguntas a um LLM local, com contexto montado a partir do seu banco (RAG local) |
 | Aprender | passo a passo dos cálculos, glossário, console SQL somente leitura e 16 exercícios |
 
-A interface está em português.
+A interface está disponível em **português e inglês**: use o seletor PT/EN na barra superior (a escolha fica salva no
+navegador; na primeira visita, vale o idioma do navegador). Painéis, notas, passo a passo, exercícios e respostas do LLM
+seguem o idioma escolhido.
 
 ## Requisitos
 
@@ -100,6 +102,8 @@ escrever um arquivo, sem programar.
   para 0, 1 e 2 cópias. SNPs palindrômicos (A/T, C/G) são recusados, a menos que o marcador declare `palindrome_ok: true`.
 - `kind: genes`: genes auditados (sondas do chip, variantes P/LP do ClinVar cobertas e status por pessoa: "a confirmar",
   "portador", "só artefatos", "nada detectado"), com a regra de relato de cada gene.
+- Cada texto aceita a tradução em inglês num campo irmão com o sufixo `_en` (`title_en`, `name_en`, `interp_en`,
+  `condition_en`…). O validador lista os textos que ainda não têm tradução.
 
 ```powershell
 py backend\panel_defs.py      # valida os YAML e mostra um resumo

@@ -1,4 +1,5 @@
 // Cliente da API local (FastAPI em 127.0.0.1:8000, via proxy do Vite).
+import { getLang } from "./i18n";
 export type Sample = "pai" | "mae" | "filho";
 export const FAMILY: Sample[] = ["pai", "mae", "filho"];
 export type Profile = Sample | "compare";
@@ -33,6 +34,8 @@ export interface Variant {
   mae_probe: string | null; mae_gt: string | null; mae_dosage: number | null; mae_zyg: string | null; mae_note: string | null; mae_qc: QC;
   filho_probe: string | null; filho_gt: string | null; filho_dosage: number | null; filho_zyg: string | null; filho_note: string | null; filho_qc: QC;
   inheritance: string;
+  /** rótulo de origem em português (chave estável, não traduzida); `inheritance` é o texto exibido */
+  inheritance_key: string;
   qc_note: string;
   links: Links;
   pgx?: PgxRow[];
@@ -90,11 +93,13 @@ export interface Band { chrom: string; start: number; end: number; name: string;
 export interface Bin { start: number; end: number; pai?: number; mae?: number; filho?: number; pai_plp?: number; mae_plp?: number; filho_plp?: number; annotated?: number }
 export interface Gene { symbol: string; chrom: string; start: number; end: number; strand: string; n_variants?: number }
 
+/** Acrescenta ?lang= (o servidor traduz os textos gerados quando lang=en). */
+export const withLang = (url: string) => `${url}${url.includes("?") ? "&" : "?"}lang=${getLang()}`;
+
 async function get<T>(url: string, params?: Record<string, string | number | boolean | undefined | null>): Promise<T> {
-  const qs = params
-    ? "?" + new URLSearchParams(Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => [k, String(v)])).toString()
-    : "";
-  const r = await fetch(url + qs);
+  const qs = new URLSearchParams(Object.entries(params ?? {}).filter(([, v]) => v !== undefined && v !== null && v !== "").map(([k, v]) => [k, String(v)]));
+  qs.set("lang", getLang());
+  const r = await fetch(`${url}?${qs}`);
   if (!r.ok) throw new Error(`${r.status}: ${(await r.text()).slice(0, 200)}`);
   return r.json();
 }
@@ -127,7 +132,7 @@ export const api = {
 };
 
 async function post<T>(url: string, body: unknown): Promise<T> {
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const r = await fetch(withLang(url), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!r.ok) {
     const t = await r.text();
     let msg = t;
@@ -169,7 +174,7 @@ export async function streamPost(
   onToken: (t: string) => void,
   signal?: AbortSignal,
 ): Promise<Headers> {
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
+  const r = await fetch(withLang(url), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
   if (!r.ok || !r.body) throw new Error(`${r.status}: ${await r.text()}`);
   const reader = r.body.getReader();
   const dec = new TextDecoder();

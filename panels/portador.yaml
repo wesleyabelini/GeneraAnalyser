@@ -13,51 +13,61 @@ kind: genes
 order: 40
 tab: genes
 tab_label: Genes clínicos
+tab_label_en: Clinical genes
 icon: shield
 title: Portador de doenças recessivas
+title_en: Recessive disease carrier status
 description: >-
   Doenças em que é preciso herdar duas cópias alteradas (uma de cada genitor) para ser afetado. Com pai e mãe
   genotipados, o app sinaliza genes em que os dois carregam uma variante P/LP. Vários genes têm "pontos cegos"
   conhecidos: deleções, repetições e pseudogenes que um chip de SNP não mede.
+description_en: >-
+  Diseases in which you must inherit two altered copies (one from each parent) to be affected. With both father
+  and mother genotyped, the app flags genes in which both carry a P/LP variant. Several genes have known "blind
+  spots": deletions, repeats and pseudogenes that a SNP chip does not measure.
 disclaimer: >-
   Triagem de portadores para planejamento reprodutivo é feita por sequenciamento clínico com aconselhamento
   genético. Um microarranjo não substitui esse exame: cobre poucas variantes e erra muito nas raras.
+disclaimer_en: >-
+  Carrier screening for reproductive planning is done by clinical sequencing with genetic counseling.
+  A microarray does not replace that test: it covers few variants and is often wrong on rare ones.
 source:
   label: Gregg et al., ACMG — triagem de portadores (Genet Med 2021)
+  label_en: Gregg et al., ACMG — carrier screening (Genet Med 2021)
   url: https://doi.org/10.1038/s41436-021-01203-z
 
 genes:
-- {gene: CFTR, category: Pulmão & pâncreas, condition: Fibrose cística, inheritance: AR}
-- {gene: SERPINA1, category: Pulmão & pâncreas, condition: Deficiência de alfa-1 antitripsina, inheritance: AR}
-- {gene: HBB, category: Sangue, condition: Doença falciforme e beta-talassemia, inheritance: AR}
-- {gene: HBA1, category: Sangue, condition: Alfa-talassemia, inheritance: AR, limitation: "Causada sobretudo por deleções de HBA1/HBA2, que o chip não detecta."}
-- {gene: HBA2, category: Sangue, condition: Alfa-talassemia, inheritance: AR, limitation: "Causada sobretudo por deleções de HBA1/HBA2, que o chip não detecta."}
-- {gene: G6PD, category: Sangue, condition: Deficiência de G6PD, inheritance: XL}
-- {gene: FANCC, category: Sangue, condition: Anemia de Fanconi (grupo C), inheritance: AR}
-- {gene: GJB2, category: Audição & visão, condition: Surdez não sindrômica (DFNB1), inheritance: AR}
-- {gene: SLC26A4, category: Audição & visão, condition: Síndrome de Pendred / surdez, inheritance: AR}
-- {gene: USH2A, category: Audição & visão, condition: Síndrome de Usher tipo 2A, inheritance: AR}
-- {gene: ABCA4, category: Audição & visão, condition: Doença de Stargardt, inheritance: AR}
-- {gene: SMN1, category: Neuromuscular, condition: Atrofia muscular espinhal, inheritance: AR, limitation: "Cerca de 95% dos casos são deleção do SMN1 (número de cópias), invisível para o chip."}
-- {gene: DMD, category: Neuromuscular, condition: Distrofia muscular de Duchenne / Becker, inheritance: XL, limitation: "A maioria das mutações são deleções ou duplicações de éxons, que o chip não detecta."}
-- {gene: CAPN3, category: Neuromuscular, condition: Distrofia muscular de cinturas (calpainopatia), inheritance: AR}
-- {gene: ELP1, aliases: [IKBKAP], category: Neuromuscular, condition: Disautonomia familiar, inheritance: AR}
-- {gene: FMR1, category: Neurodesenvolvimento, condition: Síndrome do X frágil, inheritance: XL, limitation: "Causada pela expansão da repetição CGG, que nenhum chip de SNP mede."}
-- {gene: HEXA, category: Neurodesenvolvimento, condition: Doença de Tay-Sachs, inheritance: AR}
-- {gene: ASPA, category: Neurodesenvolvimento, condition: Doença de Canavan, inheritance: AR}
-- {gene: MCOLN1, category: Neurodesenvolvimento, condition: Mucolipidose tipo IV, inheritance: AR}
-- {gene: DHCR7, category: Neurodesenvolvimento, condition: Síndrome de Smith-Lemli-Opitz, inheritance: AR}
-- {gene: PEX1, category: Neurodesenvolvimento, condition: Espectro de Zellweger, inheritance: AR}
-- {gene: PAH, category: Metabolismo, condition: Fenilcetonúria, inheritance: AR}
-- {gene: GALT, category: Metabolismo, condition: Galactosemia clássica, inheritance: AR}
-- {gene: BTD, category: Metabolismo, condition: Deficiência de biotinidase, inheritance: AR}
-- {gene: ACADM, category: Metabolismo, condition: Deficiência de MCAD, inheritance: AR}
-- {gene: MMACHC, category: Metabolismo, condition: Acidemia metilmalônica com homocistinúria (cblC), inheritance: AR}
-- {gene: G6PC1, aliases: [G6PC], category: Metabolismo, condition: Glicogenose tipo Ia (von Gierke), inheritance: AR}
-- {gene: GBA1, aliases: [GBA], category: Metabolismo, condition: Doença de Gaucher, inheritance: AR, limitation: "O pseudogene GBAP1, muito parecido, confunde as sondas."}
-- {gene: SMPD1, category: Metabolismo, condition: Doença de Niemann-Pick tipos A/B, inheritance: AR}
-- {gene: ATP7B, category: Metabolismo, condition: Doença de Wilson, inheritance: AR}
-- {gene: CYP21A2, category: Endócrino & renal, condition: Hiperplasia adrenal congênita (21-hidroxilase), inheritance: AR, limitation: "Pseudogene CYP21A1P e conversões gênicas tornam a chamada pelo chip pouco confiável."}
-- {gene: PKHD1, category: Endócrino & renal, condition: Doença renal policística autossômica recessiva, inheritance: AR}
-- {gene: MEFV, category: Inflamatório, condition: Febre familiar do Mediterrâneo, inheritance: AR}
-- {gene: BLM, category: Outros, condition: Síndrome de Bloom, inheritance: AR}
+- {gene: CFTR, category: Pulmão & pâncreas, category_en: "Lung & pancreas", condition: Fibrose cística, condition_en: Cystic fibrosis, inheritance: AR}
+- {gene: SERPINA1, category: Pulmão & pâncreas, category_en: "Lung & pancreas", condition: Deficiência de alfa-1 antitripsina, condition_en: Alpha-1 antitrypsin deficiency, inheritance: AR}
+- {gene: HBB, category: Sangue, category_en: Blood, condition: Doença falciforme e beta-talassemia, condition_en: Sickle cell disease and beta-thalassemia, inheritance: AR}
+- {gene: HBA1, category: Sangue, category_en: Blood, condition: Alfa-talassemia, condition_en: Alpha-thalassemia, inheritance: AR, limitation: "Causada sobretudo por deleções de HBA1/HBA2, que o chip não detecta.", limitation_en: "Caused mostly by HBA1/HBA2 deletions, which the chip does not detect."}
+- {gene: HBA2, category: Sangue, category_en: Blood, condition: Alfa-talassemia, condition_en: Alpha-thalassemia, inheritance: AR, limitation: "Causada sobretudo por deleções de HBA1/HBA2, que o chip não detecta.", limitation_en: "Caused mostly by HBA1/HBA2 deletions, which the chip does not detect."}
+- {gene: G6PD, category: Sangue, category_en: Blood, condition: Deficiência de G6PD, condition_en: G6PD deficiency, inheritance: XL}
+- {gene: FANCC, category: Sangue, category_en: Blood, condition: Anemia de Fanconi (grupo C), condition_en: Fanconi anemia (group C), inheritance: AR}
+- {gene: GJB2, category: Audição & visão, category_en: "Hearing & vision", condition: Surdez não sindrômica (DFNB1), condition_en: Nonsyndromic hearing loss (DFNB1), inheritance: AR}
+- {gene: SLC26A4, category: Audição & visão, category_en: "Hearing & vision", condition: Síndrome de Pendred / surdez, condition_en: Pendred syndrome / hearing loss, inheritance: AR}
+- {gene: USH2A, category: Audição & visão, category_en: "Hearing & vision", condition: Síndrome de Usher tipo 2A, condition_en: Usher syndrome type 2A, inheritance: AR}
+- {gene: ABCA4, category: Audição & visão, category_en: "Hearing & vision", condition: Doença de Stargardt, condition_en: Stargardt disease, inheritance: AR}
+- {gene: SMN1, category: Neuromuscular, category_en: Neuromuscular, condition: Atrofia muscular espinhal, condition_en: Spinal muscular atrophy, inheritance: AR, limitation: "Cerca de 95% dos casos são deleção do SMN1 (número de cópias), invisível para o chip.", limitation_en: "About 95% of cases are SMN1 deletions (copy number), invisible to the chip."}
+- {gene: DMD, category: Neuromuscular, category_en: Neuromuscular, condition: Distrofia muscular de Duchenne / Becker, condition_en: Duchenne / Becker muscular dystrophy, inheritance: XL, limitation: "A maioria das mutações são deleções ou duplicações de éxons, que o chip não detecta.", limitation_en: "Most mutations are exon deletions or duplications, which the chip does not detect."}
+- {gene: CAPN3, category: Neuromuscular, category_en: Neuromuscular, condition: Distrofia muscular de cinturas (calpainopatia), condition_en: Limb-girdle muscular dystrophy (calpainopathy), inheritance: AR}
+- {gene: ELP1, aliases: [IKBKAP], category: Neuromuscular, category_en: Neuromuscular, condition: Disautonomia familiar, condition_en: Familial dysautonomia, inheritance: AR}
+- {gene: FMR1, category: Neurodesenvolvimento, category_en: Neurodevelopment, condition: Síndrome do X frágil, condition_en: Fragile X syndrome, inheritance: XL, limitation: "Causada pela expansão da repetição CGG, que nenhum chip de SNP mede.", limitation_en: "Caused by expansion of the CGG repeat, which no SNP chip measures."}
+- {gene: HEXA, category: Neurodesenvolvimento, category_en: Neurodevelopment, condition: Doença de Tay-Sachs, condition_en: Tay-Sachs disease, inheritance: AR}
+- {gene: ASPA, category: Neurodesenvolvimento, category_en: Neurodevelopment, condition: Doença de Canavan, condition_en: Canavan disease, inheritance: AR}
+- {gene: MCOLN1, category: Neurodesenvolvimento, category_en: Neurodevelopment, condition: Mucolipidose tipo IV, condition_en: Mucolipidosis type IV, inheritance: AR}
+- {gene: DHCR7, category: Neurodesenvolvimento, category_en: Neurodevelopment, condition: Síndrome de Smith-Lemli-Opitz, condition_en: Smith-Lemli-Opitz syndrome, inheritance: AR}
+- {gene: PEX1, category: Neurodesenvolvimento, category_en: Neurodevelopment, condition: Espectro de Zellweger, condition_en: Zellweger spectrum disorder, inheritance: AR}
+- {gene: PAH, category: Metabolismo, category_en: Metabolism, condition: Fenilcetonúria, condition_en: Phenylketonuria, inheritance: AR}
+- {gene: GALT, category: Metabolismo, category_en: Metabolism, condition: Galactosemia clássica, condition_en: Classic galactosemia, inheritance: AR}
+- {gene: BTD, category: Metabolismo, category_en: Metabolism, condition: Deficiência de biotinidase, condition_en: Biotinidase deficiency, inheritance: AR}
+- {gene: ACADM, category: Metabolismo, category_en: Metabolism, condition: Deficiência de MCAD, condition_en: MCAD deficiency, inheritance: AR}
+- {gene: MMACHC, category: Metabolismo, category_en: Metabolism, condition: Acidemia metilmalônica com homocistinúria (cblC), condition_en: Methylmalonic acidemia with homocystinuria (cblC), inheritance: AR}
+- {gene: G6PC1, aliases: [G6PC], category: Metabolismo, category_en: Metabolism, condition: Glicogenose tipo Ia (von Gierke), condition_en: Glycogen storage disease type Ia (von Gierke disease), inheritance: AR}
+- {gene: GBA1, aliases: [GBA], category: Metabolismo, category_en: Metabolism, condition: Doença de Gaucher, condition_en: Gaucher disease, inheritance: AR, limitation: "O pseudogene GBAP1, muito parecido, confunde as sondas.", limitation_en: "The highly similar GBAP1 pseudogene confuses the probes."}
+- {gene: SMPD1, category: Metabolismo, category_en: Metabolism, condition: Doença de Niemann-Pick tipos A/B, condition_en: Niemann-Pick disease types A/B, inheritance: AR}
+- {gene: ATP7B, category: Metabolismo, category_en: Metabolism, condition: Doença de Wilson, condition_en: Wilson disease, inheritance: AR}
+- {gene: CYP21A2, category: Endócrino & renal, category_en: "Endocrine & renal", condition: Hiperplasia adrenal congênita (21-hidroxilase), condition_en: Congenital adrenal hyperplasia (21-hydroxylase deficiency), inheritance: AR, limitation: "Pseudogene CYP21A1P e conversões gênicas tornam a chamada pelo chip pouco confiável.", limitation_en: "The CYP21A1P pseudogene and gene conversions make chip calls unreliable."}
+- {gene: PKHD1, category: Endócrino & renal, category_en: "Endocrine & renal", condition: Doença renal policística autossômica recessiva, condition_en: Autosomal recessive polycystic kidney disease, inheritance: AR}
+- {gene: MEFV, category: Inflamatório, category_en: Inflammatory, condition: Febre familiar do Mediterrâneo, condition_en: Familial Mediterranean fever, inheritance: AR}
+- {gene: BLM, category: Outros, category_en: Other, condition: Síndrome de Bloom, condition_en: Bloom syndrome, inheritance: AR}

@@ -10,16 +10,18 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from collections import ChainMap
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import llm
+from i18n import RUNTIME, L, localize, tr
 from learn import router as learn_router
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -30,6 +32,7 @@ RELEVANT = ("pathogenic", "likely_pathogenic", "risk_factor", "drug_response", "
             "conflicting_pathogenic")
 FAMILY = ("pai", "mae", "filho")
 LABELS = {"pai": "Pai", "mae": "Mãe", "filho": "Filho"}
+LABELS_EN = {"pai": "Father", "mae": "Mother", "filho": "Child"}
 
 app = FastAPI(title="GeneraAnalyser — Navegador de Genômica Pessoal", docs_url="/api/docs", openapi_url="/api/openapi.json")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -37,9 +40,44 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http
 app.include_router(learn_router)  # trilha de aprendizado: passo a passo, console SQL, exercícios, notebooks
 
 
+# ---------------------------------------------------------------------------
+# Idioma: o banco guarda português; com ?lang=en as respostas JSON saem traduzidas (backend/i18n.py)
+# ---------------------------------------------------------------------------
+_I18N: dict = {"key": None, "table": {}}
+
+
+def i18n_lookup() -> ChainMap:
+    """Traduções do banco (tabela i18n, gravada pelo pipeline) + as criadas por este processo (learn, server)."""
+    key = (str(DB_PATH), DB_PATH.stat().st_mtime if DB_PATH.exists() else None)
+    if _I18N["key"] != key:
+        table = {}
+        if DB_PATH.exists():
+            try:
+                con = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True)
+                table = dict(con.execute("SELECT pt, en FROM i18n"))
+                con.close()
+            except sqlite3.Error:
+                table = {}  # banco antigo, sem a tabela i18n: reprocesse para ter os textos em inglês
+        _I18N.update(key=key, table=table)
+    return ChainMap(RUNTIME, _I18N["table"])
+
+
+@app.middleware("http")
+async def translate_json(request: Request, call_next):
+    resp = await call_next(request)
+    if (request.query_params.get("lang") != "en" or not request.url.path.startswith("/api/")
+            or not resp.headers.get("content-type", "").startswith("application/json")):
+        return resp
+    body = b"".join([chunk async for chunk in resp.body_iterator])
+    data = localize(json.loads(body), i18n_lookup())
+    headers = {k: v for k, v in resp.headers.items() if k.lower() not in ("content-length", "content-type")}
+    return JSONResponse(data, status_code=resp.status_code, headers=headers)
+
+
 def db() -> sqlite3.Connection:
     if not DB_PATH.exists():
-        raise HTTPException(503, "Banco não encontrado. Rode: py backend/process_genome.py")
+        raise HTTPException(503, tr("Banco não encontrado. Rode: py backend/process_genome.py",
+                                    "Database not found. Run: py backend/process_genome.py"))
     con = sqlite3.connect(f"file:{DB_PATH}?mode=ro", uri=True, check_same_thread=False)
     con.row_factory = sqlite3.Row
     return con
@@ -74,6 +112,8 @@ def links(rsid: str | None, gene: str | None, clinvar_id: int | None = None) -> 
 
 def with_links(v: dict) -> dict:
     v["links"] = links(v.get("rsid"), v.get("gene"), v.get("clinvar_id"))
+    if "inheritance" in v:
+        v["inheritance_key"] = v["inheritance"]  # rótulo em português (chave estável); 'inheritance' é traduzido
     return v
 
 
@@ -213,7 +253,7 @@ def variants(
     cc = {s: carrier_clause(s, include_artifacts) for s in fam}
     parents = [cc[s] for s in fam if s != "filho"]
     if carrier in ("pai", "mae", "filho") and carrier not in cc:
-        raise HTTPException(404, f"Amostra '{carrier}' não foi carregada")
+        raise HTTPException(404, tr(f"Amostra '{carrier}' não foi carregada", f"Sample '{carrier}' was not loaded"))
     where.append({"any": "(" + " OR ".join(cc.values()) + ")", "all": "1=1",
                   "both": f"({cc['filho']} AND ({' OR '.join(parents) or '0'}))"}.get(carrier) or cc[carrier])
     order = {
@@ -252,7 +292,7 @@ def snp(rsid: str):
     rsid = rsid.lower()
     gts = rows(con.execute("SELECT sample, probe, chrom, pos, gt FROM genotypes WHERE rsid=?", (rsid,)))
     if not gts:
-        raise HTTPException(404, f"{rsid} não está em nenhum dos chips")
+        raise HTTPException(404, tr(f"{rsid} não está em nenhum dos chips", f"{rsid} is not on any of the chips"))
     vs = rows(con.execute("SELECT * FROM variants WHERE rsid=?", (rsid,)))
     gene = vs[0]["gene"] if vs else None
     if not gene:
@@ -320,7 +360,7 @@ def panel_detail(pid: str):
     con = db()
     meta = con.execute("SELECT * FROM panels WHERE id=?", (pid,)).fetchone()
     if not meta:
-        raise HTTPException(404, f"Painel '{pid}' não existe")
+        raise HTTPException(404, tr(f"Painel '{pid}' não existe", f"Panel '{pid}' does not exist"))
     out = dict(meta)
     out["family"] = present(con)
     if out["kind"] == "markers":
@@ -329,7 +369,7 @@ def panel_detail(pid: str):
             it["interp"] = json.loads(it["interp"])
             it["links"] = links(it["rsid"], it["gene"].split("/")[0].split(" ")[0])
             if it["source_url"]:
-                it["links"] = {it["source_label"] or "Fonte": it["source_url"], **it["links"]}
+                it["links"] = {it["source_label"] or tr("Fonte", "Source"): it["source_url"], **it["links"]}
     else:
         items = rows(con.execute("SELECT * FROM panel_genes WHERE panel=? ORDER BY rowid", (pid,)))
         for it in items:
@@ -351,6 +391,8 @@ def inheritance(include_artifacts: bool = False):
     by_origin = rows(con.execute(f"""SELECT inheritance, COUNT(*) n FROM variants
         WHERE {any_carrier(fam)} AND sig_class IN ({','.join('?' * len(RELEVANT))}) {art}
         GROUP BY inheritance ORDER BY n DESC""", RELEVANT))
+    for o in by_origin:
+        o["inheritance_key"] = o["inheritance"]
     items = rows(con.execute(f"""SELECT * FROM variants
         WHERE {any_carrier(fam)} AND sig_class IN ({','.join('?' * len(RELEVANT))}) {art}
         ORDER BY CASE WHEN chrom GLOB '[0-9]*' THEN CAST(chrom AS INT) ELSE 100 END, pos""", RELEVANT))
@@ -371,12 +413,14 @@ class ExplainReq(BaseModel):
     variant_id: int | None = None
     rsid: str | None = None
     model: str | None = None
+    lang: str | None = None  # também aceito como ?lang= (o frontend envia na URL)
 
 
 class ChatReq(BaseModel):
     question: str
     history: list[dict] = []
     model: str | None = None
+    lang: str | None = None
 
 
 @app.get("/api/llm/status")
@@ -384,18 +428,26 @@ async def llm_status():
     return await llm.status()
 
 
-def variant_payload(con, v: dict) -> dict:
+def variant_payload(con, v: dict, lang: str = "pt") -> dict:
+    en = lang == "en"
+    if en:
+        v = localize(v, i18n_lookup())
+    lb = LABELS_EN if en else LABELS
     p = {
-        "Gene": v.get("gene"), "RSID": v.get("rsid"), "Posição (GRCh37)": f"chr{v['chrom']}:{v['pos']}",
-        "Alelos ClinVar": f"{v.get('ref')}>{v.get('alt')}", "HGVS": v.get("hgvs"),
+        "Gene": v.get("gene"), "RSID": v.get("rsid"), L(lang, "Posição (GRCh37)", "Position (GRCh37)"): f"chr{v['chrom']}:{v['pos']}",
+        L(lang, "Alelos ClinVar", "ClinVar alleles"): f"{v.get('ref')}>{v.get('alt')}", "HGVS": v.get("hgvs"),
         **{k: val for s in present(con) for k, val in (
-            (f"Genótipo {LABELS[s]}", v.get(f"{s}_gt")), (f"Cópias do alelo ALT ({LABELS[s]})", v.get(f"{s}_dosage")),
-            (f"QC {LABELS[s]}", v.get(f"{s}_qc")))},
-        "Herança do alelo no filho": v.get("inheritance"),
-        "Anotação ClinVar": v.get("clnsig"), "Revisão ClinVar (estrelas 0-4)": v.get("stars"),
-        "Condições": v.get("conditions"), "Descrição de impacto (consequência)": v.get("consequence"),
-        "Tipo": v.get("variant_type"), "Frequência populacional (ExAC/1000G)": v.get("af_exac") or v.get("af_tgp"),
-        "Notas de QC": v.get("qc_note"),
+            (L(lang, f"Genótipo {lb[s]}", f"{lb[s]} genotype"), v.get(f"{s}_gt")),
+            (L(lang, f"Cópias do alelo ALT ({lb[s]})", f"ALT allele copies ({lb[s]})"), v.get(f"{s}_dosage")),
+            (f"QC {lb[s]}", v.get(f"{s}_qc")))},
+        L(lang, "Herança do alelo no filho", "Origin of the allele in the child"): v.get("inheritance"),
+        L(lang, "Anotação ClinVar", "ClinVar annotation"): v.get("clnsig"),
+        L(lang, "Revisão ClinVar (estrelas 0-4)", "ClinVar review (0-4 stars)"): v.get("stars"),
+        L(lang, "Condições", "Conditions"): v.get("conditions"),
+        L(lang, "Descrição de impacto (consequência)", "Impact (consequence)"): v.get("consequence"),
+        L(lang, "Tipo", "Type"): v.get("variant_type"),
+        L(lang, "Frequência populacional (ExAC/1000G)", "Population frequency (ExAC/1000G)"): v.get("af_exac") or v.get("af_tgp"),
+        L(lang, "Notas de QC", "QC notes"): v.get("qc_note"),
     }
     if v.get("rsid"):
         cols = ", ".join(f"{s}_text" for s in present(con))
@@ -407,171 +459,214 @@ def variant_payload(con, v: dict) -> dict:
 
 
 @app.post("/api/llm/explain")
-async def llm_explain(req: ExplainReq):
+async def llm_explain(req: ExplainReq, lang: str = "pt"):
+    lang = req.lang or lang
     con = db()
     if req.variant_id:
         r = con.execute("SELECT * FROM variants WHERE id=?", (req.variant_id,)).fetchone()
         if not r:
             raise HTTPException(404)
-        payload = variant_payload(con, dict(r))
+        payload = variant_payload(con, dict(r), lang)
     elif req.rsid:
         s = snp(req.rsid)
         if s["variants"]:
-            payload = variant_payload(con, s["variants"][0])
+            payload = variant_payload(con, s["variants"][0], lang)
         else:
             gts = {g["sample"]: g["gt"] for g in s["genotypes"]}
             fam = present(con)
-            payload = {"Gene": s["gene"], "RSID": s["rsid"], **{f"Genótipo {LABELS[x]}": gts.get(x) for x in fam},
-                       "Anotação ClinVar": "sem anotação clínica relevante",
+            lb = LABELS_EN if lang == "en" else LABELS
+            payload = {"Gene": s["gene"], "RSID": s["rsid"],
+                       **{L(lang, f"Genótipo {lb[x]}", f"{lb[x]} genotype"): gts.get(x) for x in fam},
+                       L(lang, "Anotação ClinVar", "ClinVar annotation"): L(lang, "sem anotação clínica relevante",
+                                                                            "no relevant clinical annotation"),
                        "PharmGKB": [{k: p[k] for k in ("drugs", "level", *(f"{x}_text" for x in fam))} for p in s["pgx"][:5]]}
     else:
-        raise HTTPException(400, "Informe variant_id ou rsid")
-    return StreamingResponse(llm.chat_stream(llm.variant_messages(payload), req.model),
+        raise HTTPException(400, tr("Informe variant_id ou rsid", "Provide variant_id or rsid"))
+    return StreamingResponse(llm.chat_stream(llm.variant_messages(payload, lang), req.model, lang=lang),
                              media_type="text/plain; charset=utf-8")
 
 
 TOPICS = {
-    "eoad": r"alzheimer|demên|demen|psen|app\b|apoe|neuro|cogni|memória",
-    "pgx": r"fármac|farmac|remédio|medica|droga|drug|dose|cyp|warfarin|estatin|clopidogrel",
-    "metab": r"metabol|nutri|dieta|cafe|cafeína|folato|mthfr|lactose|vitamina|ferro|álcool|alcool|colesterol|lipíd|diabet|peso",
-    "risk": r"patogên|patogen|risco|doença|doenca|mutaç|mutac|portador|grave|preocup",
-    "inherit": r"herd|herança|heran|transmit|pai|filho|mãe|materna|paterna",
-    "traits": r"característ|traço|olho|cabelo|ruiv|loir|pele|sarda|cerúmen|cera do ouvido|amarg|paladar|músculo|"
-              r"atleta|altura|duffy",
-    "genes": r"acmg|acionáve|achado secundário|portador|recessiv|casal|câncer heredit|cancer heredit|lynch|brca|"
-             r"cardiomiopatia|triagem",
+    "eoad": r"alzheimer|demên|demen|psen|app\b|apoe|neuro|cogni|memória|memory",
+    "pgx": r"fármac|farmac|remédio|medica|droga|drug|dose|cyp|warfarin|estatin|statin|clopidogrel",
+    "metab": r"metabol|nutri|dieta|diet|cafe|caffeine|cafeína|folato|folate|mthfr|lactose|vitamin|ferro|iron|álcool|"
+             r"alcool|alcohol|colesterol|cholesterol|lipíd|lipid|diabet|peso|weight",
+    "risk": r"patogên|patogen|pathogen|risco|risk|doença|doenca|disease|mutaç|mutac|mutation|portador|carrier|grave|"
+            r"severe|preocup|worr",
+    "inherit": r"herd|herança|heran|inherit|transmit|pai|filho|mãe|materna|paterna|father|mother|child|"
+               r"maternal|paternal",
+    "traits": r"característ|traço|trait|olho|eye|cabelo|hair|ruiv|loir|pele|skin|sarda|freckl|cerúmen|cera do ouvido|"
+              r"earwax|amarg|bitter|paladar|taste|músculo|muscle|atleta|athlet|altura|height|duffy",
+    "genes": r"acmg|acionáve|actionable|achado secundário|secondary finding|portador|carrier|recessiv|casal|couple|"
+             r"câncer heredit|cancer heredit|hereditary cancer|lynch|brca|cardiomiopatia|cardiomyopathy|triagem|screening",
 }
 
 
-def compact(v: dict, fam: list[str]) -> str:
-    gts = " / ".join(f"{LABELS[s]} {v.get(f'{s}_gt')} [{v.get(f'{s}_qc') or '-'}]" for s in fam)
+def compact(v: dict, fam: list[str], lang: str = "pt") -> str:
+    lb = LABELS_EN if lang == "en" else LABELS
+    gts = " / ".join(f"{lb[s]} {v.get(f'{s}_gt')} [{v.get(f'{s}_qc') or '-'}]" for s in fam)
     return (f"- {v.get('gene') or '?'} {v.get('rsid') or ''} chr{v['chrom']}:{v['pos']} {v.get('ref')}>{v.get('alt')} | "
             f"ClinVar: {v.get('clnsig')} ({v.get('stars')}★) | {(v.get('conditions') or '')[:120]} | "
-            f"{gts} | herança: {v.get('inheritance')}")
+            f"{gts} | {L(lang, 'herança', 'origin')}: {v.get('inheritance')}")
 
 
-def per_sample(row: dict, fam: list[str], fmt) -> str:
+def per_sample(row: dict, fam: list[str], fmt, lang: str = "pt") -> str:
     """Junta um texto por amostra: 'Pai …: … | Mãe …: … | Filho …: …'."""
-    return " | ".join(f"{LABELS[s]} {fmt(s)}" for s in fam)
+    lb = LABELS_EN if lang == "en" else LABELS
+    return " | ".join(f"{lb[s]} {fmt(s)}" for s in fam)
 
 
-def build_context(con, question: str) -> tuple[str, list[str]]:
+def build_context(con, question: str, lang: str = "pt") -> tuple[str, list[str]]:
+    """Contexto do chat (RAG local). Com lang='en', os textos do banco são traduzidos antes de entrar no prompt."""
     parts, sources = [], []
     fam = present(con)
     ql = question.lower()
+    en = lang == "en"
+    table = i18n_lookup() if en else {}
+
+    def q(sql: str, args=()) -> list[dict]:
+        r = rows(con.execute(sql, args))
+        return localize(r, table) if en else r
+
+    def rep(name: str) -> dict:
+        r = report(con, name)
+        return localize(r, table) if en else r
+
+    def t(pt: str, en_text: str) -> str:
+        return L(lang, pt, en_text)
+
+    lb = LABELS_EN if en else LABELS
     rsids = sorted(set(re.findall(r"rs\d+", ql)))
     for rs in rsids[:10]:
         try:
             s = snp(rs)
         except HTTPException:
-            parts.append(f"{rs}: não genotipado em nenhum dos chips.")
+            parts.append(t(f"{rs}: não genotipado em nenhum dos chips.", f"{rs}: not genotyped on any of the chips."))
             continue
+        if en:
+            s = localize(s, table)
         gts = ", ".join(f"{g['sample']}={g['gt']}" for g in s["genotypes"])
         parts.append(f"{rs} (gene {s['gene']}): {gts}")
-        parts += [compact(v, fam) for v in s["variants"]]
-        parts += [f"  PharmGKB {p['level']} {p['drugs']}: " + per_sample(p, fam, lambda x, p=p: f": {p[f'{x}_text']}")
+        parts += [compact(v, fam, lang) for v in s["variants"]]
+        parts += [f"  PharmGKB {p['level']} {p['drugs']}: " + per_sample(p, fam, lambda x, p=p: f": {p[f'{x}_text']}", lang)
                   for p in s["pgx"][:3]]
         sources.append(rs)
-    tokens = {t for t in re.findall(r"\b[A-Za-z][A-Za-z0-9-]{1,9}\b", question) if t.upper() == t or len(t) >= 3}
-    genes = [r["symbol"] for t in tokens for r in con.execute("SELECT symbol FROM genes WHERE symbol=?", (t.upper(),))]
-    genes = [g for g in genes if g not in ("PAI", "DNA", "RNA", "THE", "AND")][:6]
+    tokens = {w for w in re.findall(r"\b[A-Za-z][A-Za-z0-9-]{1,9}\b", question) if w.upper() == w or len(w) >= 3}
+    genes = [r["symbol"] for w in tokens for r in con.execute("SELECT symbol FROM genes WHERE symbol=?", (w.upper(),))]
+    genes = [g for g in genes if g not in ("PAI", "DNA", "RNA", "THE", "AND", "FOR", "WAS", "CAN", "HAS")][:6]
     for g in genes:
-        vs = rows(con.execute(f"SELECT * FROM variants WHERE gene=? AND ({any_carrier(fam)} OR eoad_gene IS NOT NULL) "
-                              "ORDER BY stars DESC LIMIT 25", (g,)))
-        parts.append(f"## Gene {g}: {len(vs)} variantes anotadas com alelo presente")
-        parts += [compact(v, fam) for v in vs]
-        for p in rows(con.execute("SELECT * FROM pgx WHERE gene LIKE ? AND level IN ('1A','1B','2A') LIMIT 8", (f"%{g}%",))):
+        vs = q(f"SELECT * FROM variants WHERE gene=? AND ({any_carrier(fam)} OR eoad_gene IS NOT NULL) "
+               "ORDER BY stars DESC LIMIT 25", (g,))
+        parts.append(t(f"## Gene {g}: {len(vs)} variantes anotadas com alelo presente",
+                       f"## Gene {g}: {len(vs)} annotated variants with the allele present"))
+        parts += [compact(v, fam, lang) for v in vs]
+        for p in q("SELECT * FROM pgx WHERE gene LIKE ? AND level IN ('1A','1B','2A') LIMIT 8", (f"%{g}%",)):
             parts.append(f"  PharmGKB {p['level']} {p['rsid']} {p['drugs']}: "
-                         + per_sample(p, fam, lambda x, p=p: f"{p[f'{x}_gt']}: {p[f'{x}_text']}"))
-        for m in rows(con.execute("SELECT * FROM metabolism WHERE gene LIKE ?", (f"%{g}%",))):
-            parts.append(f"  {m['name']} {m['rsid']}: " + per_sample(m, fam, lambda x, m=m: f"{m[f'{x}_gt']} — {m[f'{x}_text']}"))
+                         + per_sample(p, fam, lambda x, p=p: f"{p[f'{x}_gt']}: {p[f'{x}_text']}", lang))
+        for m in q("SELECT * FROM metabolism WHERE gene LIKE ?", (f"%{g}%",)):
+            parts.append(f"  {m['name']} {m['rsid']}: "
+                         + per_sample(m, fam, lambda x, m=m: f"{m[f'{x}_gt']} — {m[f'{x}_text']}", lang))
         sources.append(g)
     if re.search(TOPICS["eoad"], ql):
-        e = report(con, "eoad")
-        parts.append("## Auditoria EOAD/APOE")
+        e = rep("eoad")
+        parts.append(t("## Auditoria EOAD/APOE", "## EOAD/APOE audit"))
         for s in fam:
             a = e["apoe"][s]
-            parts.append(f"APOE {s}: rs429358={a['rs429358']} rs7412={a['rs7412']} → {a['genotype']} ({a['status']})")
-        parts.append("Transmissão APOE: " + e["apoe"]["transmission"])
+            parts.append(f"APOE {lb[s]}: rs429358={a['rs429358']} rs7412={a['rs7412']} → {a['genotype']} ({a['status']})")
+        parts.append(t("Transmissão APOE: ", "APOE transmission: ") + e["apoe"]["transmission"])
         for g, d in e["genes"].items():
-            parts.append(f"{g}: sondas no gene " + " ".join(f"{s}={len(d['probes'][s])}" for s in fam)
-                         + f"; ClinVar P/LP conhecidas={d['clinvar_plp']}, cobertas "
-                         + " ".join(f"{s}={d['clinvar_plp_covered'][s]}" for s in fam)
-                         + "; portadores P/LP: " + " ".join(f"{s}={d['carriers'][s] or 'nenhum'}" for s in fam))
-        parts.append("Variante patogênica em 2+ membros da família: "
-                     + (json.dumps(e["shared_pathogenic_het"], ensure_ascii=False) if e["shared_pathogenic_het"] else "nenhuma"))
+            parts.append(f"{g}: " + t("sondas no gene ", "probes in the gene ") + " ".join(f"{s}={len(d['probes'][s])}" for s in fam)
+                         + t("; ClinVar P/LP conhecidas=", "; known ClinVar P/LP=") + f"{d['clinvar_plp']}"
+                         + t(", cobertas ", ", covered ") + " ".join(f"{s}={d['clinvar_plp_covered'][s]}" for s in fam)
+                         + t("; portadores P/LP: ", "; P/LP carriers: ")
+                         + " ".join(f"{s}={d['carriers'][s] or t('nenhum', 'none')}" for s in fam))
+        parts.append(t("Variante patogênica em 2+ membros da família: ", "Pathogenic variant in 2+ family members: ")
+                     + (json.dumps(e["shared_pathogenic_het"], ensure_ascii=False) if e["shared_pathogenic_het"]
+                        else t("nenhuma", "none")))
         parts.append(e["disclaimer"])
         sources.append("EOAD")
     if re.search(TOPICS["pgx"], ql) and not genes:
-        parts.append("## Farmacogenômica (PharmGKB nível 1A/1B)")
-        for p in rows(con.execute("SELECT * FROM pgx WHERE level IN ('1A','1B') ORDER BY gene LIMIT 40")):
+        parts.append(t("## Farmacogenômica (PharmGKB nível 1A/1B)", "## Pharmacogenomics (PharmGKB level 1A/1B)"))
+        for p in q("SELECT * FROM pgx WHERE level IN ('1A','1B') ORDER BY gene LIMIT 40"):
             parts.append(f"- {p['gene']} {p['rsid']} ({p['drugs']}): "
-                         + per_sample(p, fam, lambda x, p=p: f"{p[f'{x}_gt']}: {(p[f'{x}_text'] or '')[:160]}"))
+                         + per_sample(p, fam, lambda x, p=p: f"{p[f'{x}_gt']}: {(p[f'{x}_text'] or '')[:160]}", lang))
         sources.append("PharmGKB")
     if re.search(TOPICS["metab"], ql) and not genes:
-        parts.append("## Painel de metabolismo")
-        for m in rows(con.execute("SELECT * FROM metabolism")):
+        parts.append(t("## Painel de metabolismo", "## Metabolism panel"))
+        for m in q("SELECT * FROM metabolism"):
             parts.append(f"- {m['name']} ({m['gene']} {m['rsid']}): "
-                         + per_sample(m, fam, lambda x, m=m: f"{m[f'{x}_gt']} — {m[f'{x}_text']}"))
-        sources.append("Metabolismo")
+                         + per_sample(m, fam, lambda x, m=m: f"{m[f'{x}_gt']} — {m[f'{x}_text']}", lang))
+        sources.append(t("Metabolismo", "Metabolism"))
     if re.search(TOPICS["traits"], ql):
-        parts.append("## Painel de características (SNP isolado = tendência, não certeza)")
-        for m in rows(con.execute("SELECT * FROM panel_markers WHERE panel='caracteristicas' ORDER BY rowid")):
-            parts.append(f"- {m['name']} ({m['gene']} {m['rsid']}, evidência {m['evidence']}; {m['trait']}): "
-                         + per_sample(m, fam, lambda x, m=m: f"{m[f'{x}_gt']} — {m[f'{x}_text']}"))
-        sources.append("Características")
+        parts.append(t("## Painel de características (SNP isolado = tendência, não certeza)",
+                       "## Traits panel (a single SNP = a tendency, not a certainty)"))
+        for m in q("SELECT * FROM panel_markers WHERE panel='caracteristicas' ORDER BY rowid"):
+            parts.append(f"- {m['name']} ({m['gene']} {m['rsid']}, {t('evidência', 'evidence')} {m['evidence']}; {m['trait']}): "
+                         + per_sample(m, fam, lambda x, m=m: f"{m[f'{x}_gt']} — {m[f'{x}_text']}", lang))
+        sources.append(t("Características", "Traits"))
     if re.search(TOPICS["genes"], ql):
-        for pnl in rows(con.execute("SELECT id, title, disclaimer FROM panels WHERE kind='genes' ORDER BY ord")):
-            g = rows(con.execute("SELECT * FROM panel_genes WHERE panel=?", (pnl["id"],)))
+        for pnl in q("SELECT id, title, disclaimer FROM panels WHERE kind='genes' ORDER BY ord"):
+            g = q("SELECT * FROM panel_genes WHERE panel=?", (pnl["id"],))
             hits = [x for x in g if any(x.get(f"{s}_level") in ("achado", "portador") for s in fam)]
             blind = sum(1 for x in g if all((x.get(f"{s}_probes_cds") or 0) == 0 for s in fam))
-            parts.append(f"## {pnl['title']}: {len(g)} genes; {blind} sem nenhuma sonda em região codificante. {pnl['disclaimer']}")
+            parts.append(t(f"## {pnl['title']}: {len(g)} genes; {blind} sem nenhuma sonda em região codificante. ",
+                           f"## {pnl['title']}: {len(g)} genes; {blind} without any probe in a coding region. ")
+                         + (pnl["disclaimer"] or ""))
             for x in hits:
                 parts.append(f"- {x['gene']} ({x['condition']}, {x['inheritance']}): "
-                             + per_sample(x, fam, lambda s, x=x: f"{x[f'{s}_level']} — {x[f'{s}_status']}")
+                             + per_sample(x, fam, lambda s, x=x: f"{x[f'{s}_level']} — {x[f'{s}_status']}", lang)
                              + (f" | {x['family_note']}" if x["family_note"] else ""))
             if not hits:
-                parts.append("- Nenhuma variante P/LP fora de artefatos nos genes deste painel.")
+                parts.append(t("- Nenhuma variante P/LP fora de artefatos nos genes deste painel.",
+                               "- No P/LP variant (excluding artifacts) in the genes of this panel."))
             sources.append(pnl["id"])
     if re.search(TOPICS["risk"], ql) or not parts:
-        parts.append("## Variantes de maior relevância com alelo presente (excluindo artefatos)")
+        parts.append(t("## Variantes de maior relevância com alelo presente (excluindo artefatos)",
+                       "## Most relevant variants with the allele present (excluding artifacts)"))
         ok = " OR ".join(f"({s}_dosage>0 AND {s}_qc!='artefato provável')" for s in fam)
-        for v in rows(con.execute(f"""SELECT * FROM variants WHERE ({ok})
+        for v in q(f"""SELECT * FROM variants WHERE ({ok})
                 AND sig_class IN ('pathogenic','likely_pathogenic','risk_factor','conflicting_pathogenic','protective')
-                ORDER BY CASE sig_class WHEN 'pathogenic' THEN 0 WHEN 'likely_pathogenic' THEN 1 ELSE 2 END, stars DESC LIMIT 40""")):
-            parts.append(compact(v, fam))
+                ORDER BY CASE sig_class WHEN 'pathogenic' THEN 0 WHEN 'likely_pathogenic' THEN 1 ELSE 2 END, stars DESC LIMIT 40"""):
+            parts.append(compact(v, fam, lang))
         sources.append("ClinVar")
     if re.search(TOPICS["inherit"], ql):
-        qc = report(con, "inheritance_qc")
-        parts.append("## QC de herança")
+        qc = rep("inheritance_qc")
+        parts.append(t("## QC de herança", "## Inheritance QC"))
         for p, d in qc.get("duos", {}).items():
-            parts.append(f"{LABELS[p]}→Filho: {d['autosomal_compared']} SNPs autossômicos comparados; inconsistência "
-                         f"mendeliana {d['mendelian_error_rate']:.3%}; Y idêntico {d['y_match']}/{d['y_compared']}; "
-                         f"X do filho presente no genitor {d['x_match']}/{d['x_compared']}; MT {d['mt_match']}/{d['mt_compared']}.")
+            parts.append(t(f"{lb[p]}→Filho: {d['autosomal_compared']} SNPs autossômicos comparados; inconsistência "
+                           f"mendeliana {d['mendelian_error_rate']:.3%}; Y idêntico {d['y_match']}/{d['y_compared']}; "
+                           f"X do filho presente no genitor {d['x_match']}/{d['x_compared']}; MT {d['mt_match']}/{d['mt_compared']}.",
+                           f"{lb[p]}→Child: {d['autosomal_compared']} autosomal SNPs compared; Mendelian inconsistency "
+                           f"{d['mendelian_error_rate']:.3%}; identical Y {d['y_match']}/{d['y_compared']}; "
+                           f"child's X present in the parent {d['x_match']}/{d['x_compared']}; MT {d['mt_match']}/{d['mt_compared']}."))
         if qc.get("trio"):
-            t = qc["trio"]
-            parts.append(f"Trio pai+mãe+filho: {t['trio_compared']} SNPs; erro mendeliano {t['trio_error_rate']:.3%}; "
-                         f"{t['phased_rate']:.1%} dos heterozigotos do filho com origem resolvida.")
+            tr_ = qc["trio"]
+            parts.append(t(f"Trio pai+mãe+filho: {tr_['trio_compared']} SNPs; erro mendeliano {tr_['trio_error_rate']:.3%}; "
+                           f"{tr_['phased_rate']:.1%} dos heterozigotos do filho com origem resolvida.",
+                           f"Father+mother+child trio: {tr_['trio_compared']} SNPs; Mendelian error {tr_['trio_error_rate']:.3%}; "
+                           f"origin resolved for {tr_['phased_rate']:.1%} of the child's heterozygous sites."))
         else:
-            parts.append("Só um genitor foi genotipado: em locos onde genitor e filho são heterozigotos a origem é ambígua.")
+            parts.append(t("Só um genitor foi genotipado: em locos onde genitor e filho são heterozigotos a origem é ambígua.",
+                           "Only one parent was genotyped: where parent and child are both heterozygous, the origin is ambiguous."))
         parts.append(qc["note"])
-        sources.append("Herança")
+        sources.append(t("Herança", "Inheritance"))
     ctx = "\n".join(parts)
     return ctx[:24000], sources
 
 
 @app.post("/api/llm/chat")
-async def llm_chat(req: ChatReq):
+async def llm_chat(req: ChatReq, lang: str = "pt"):
+    lang = req.lang or lang
     con = db()
-    ctx, sources = build_context(con, req.question)
-    return StreamingResponse(llm.chat_stream(llm.chat_messages(req.question, ctx, req.history), req.model),
+    ctx, sources = build_context(con, req.question, lang)
+    return StreamingResponse(llm.chat_stream(llm.chat_messages(req.question, ctx, req.history, lang), req.model, lang=lang),
                              media_type="text/plain; charset=utf-8",
                              headers={"X-Context-Sources": ",".join(sources)})
 
 
 @app.get("/api/llm/context")
-def llm_context(q: str):
-    ctx, sources = build_context(db(), q)
+def llm_context(q: str, lang: str = "pt"):
+    ctx, sources = build_context(db(), q, lang)
     return {"sources": sources, "context": ctx}
 
 

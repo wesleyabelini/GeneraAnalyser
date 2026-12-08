@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, FAMILY, type Profile, type Sample } from "./api";
 import { samplesFor } from "./format";
+import { getLang, setLangGlobal, type Lang } from "./i18n";
 
 /** Estado global: família carregada, perfil (Pai/Mãe/Filho/Comparativo), artefatos, modo estudo e o drawer de detalhes. */
 interface Store {
@@ -14,6 +15,9 @@ interface Store {
   setShowArtifacts: (b: boolean) => void;
   studyMode: boolean;
   setStudyMode: (b: boolean) => void;
+  /** idioma da interface; trocar remonta o app (os dados são buscados de novo, já traduzidos) */
+  lang: Lang;
+  setLang: (l: Lang) => void;
   model: string | null;
   setModel: (m: string | null) => void;
   drawer: { variantId?: number; rsid?: string } | null;
@@ -48,6 +52,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [model, setModel] = useState<string | null>(null);
   const [drawer, setDrawer] = useState<Store["drawer"]>(null);
   const [family, setFamily] = useState<Sample[]>(["pai", "filho"]);
+  const [lang, setLangState] = useState<Lang>(getLang);
   useEffect(() => {
     api.summary().then((s) => {
       const f = (s.family ?? []).filter((x: Sample) => FAMILY.includes(x));
@@ -59,11 +64,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={{
       family, shown, profile, setProfile, showArtifacts, setShowArtifacts, model, setModel, drawer,
       studyMode, setStudyMode: (b) => { setStudy(b); savePref("studyMode", b); },
+      lang, setLang: (l) => { setLangGlobal(l); savePref("lang", l); setDrawer(null); setLangState(l); },
       openVariant: (id) => setDrawer({ variantId: id }),
       openRsid: (rsid) => setDrawer({ rsid }),
       closeDrawer: () => setDrawer(null),
     }}>
-      {children}
+      <Fragment key={lang}>{children}</Fragment>
     </Ctx.Provider>
   );
 }

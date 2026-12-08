@@ -8,8 +8,11 @@ Adicionar uma sessão nova ao app = escrever um arquivo YAML, sem programar. Doi
   kind: genes     lista de genes auditados: cobertura do chip, variantes P/LP do ClinVar e status
                   por pessoa (ex.: genes acionáveis ACMG SF, portador de doenças recessivas)
 
+Inglês: cada texto pode ter uma tradução no campo irmão com sufixo _en (title_en, name_en, interp_en…).
+Sem tradução, o texto em português aparece também na interface em inglês.
+
 Valide um arquivo antes de reprocessar:
-    py backend/panel_defs.py            # valida todos e mostra um resumo
+    py backend/panel_defs.py            # valida todos e mostra um resumo (e quantas traduções faltam)
 """
 from __future__ import annotations
 
@@ -19,8 +22,15 @@ from pathlib import Path
 
 import yaml
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from i18n import tr  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 PANELS_DIR = ROOT / "panels"
+# Campos de texto que aceitam tradução <campo>_en
+PANEL_TEXT = ("title", "tab_label", "description", "disclaimer")
+MARKER_TEXT = ("category", "name", "trait")
+GENE_TEXT = ("category", "condition", "note", "limitation")
 
 EVIDENCE = {
     "forte": "Associação replicada em grandes estudos ou mecanismo bem conhecido; efeito claro.",
@@ -50,8 +60,12 @@ def _check_marker(p: str, i: int, m: dict) -> None:
         raise PanelError(f"{where}: SNP palindrômico ({m['ref']}/{m['effect']}): a fita não pode ser conferida. "
                          "Escolha outro SNP em desequilíbrio de ligação ou declare 'palindrome_ok: true' "
                          "(a fita + será assumida e o app avisará)")
-    if not isinstance(m["interp"], list) or len(m["interp"]) != 3:
-        raise PanelError(f"{where}: interp deve ter 3 textos (0, 1 e 2 cópias do alelo de efeito)")
+    for k in ("interp", "interp_en"):
+        if k not in m:
+            continue
+        if not isinstance(m[k], list) or len(m[k]) != 3 or not all(isinstance(x, str) for x in m[k]):
+            raise PanelError(f"{where}: {k} deve ter 3 textos (0, 1 e 2 cópias do alelo de efeito); "
+                             "um texto com ': ' precisa de aspas no YAML")
     if m["evidence"] not in EVIDENCE:
         raise PanelError(f"{where}: evidence deve ser {', '.join(EVIDENCE)}")
 
@@ -76,6 +90,27 @@ def is_palindromic(a: str, b: str) -> bool:
 def default_report(inheritance: str) -> str:
     """O que conta como achado: dominante = qualquer variante P/LP; recessivo = duas cópias."""
     return "bialelico" if inheritance == "AR" else "todas"
+
+
+def bilingual(d: dict, fields: tuple[str, ...], where: str, missing: list[str]) -> None:
+    """Troca cada texto por um T (português + .en) usando o campo <campo>_en, se existir."""
+    for f in fields:
+        if d.get(f) in (None, ""):
+            continue
+        en = d.pop(f"{f}_en", None)
+        if en is None:
+            missing.append(f"{where}.{f}")
+        d[f] = tr(d[f], en)
+    src = d.get("source")
+    if isinstance(src, dict) and src.get("label"):
+        src["label"] = tr(src["label"], src.pop("label_en", None))
+    if "interp" in d:
+        en = d.pop("interp_en", None)
+        if en is None:
+            missing.append(f"{where}.interp")
+        elif not isinstance(en, list) or len(en) != 3:
+            raise PanelError(f"{where}: interp_en deve ter 3 textos, como interp")
+        d["interp"] = [tr(pt, en[i] if en else None) for i, pt in enumerate(d["interp"])]
 
 
 def load_panel(path: Path) -> dict:
@@ -109,8 +144,13 @@ def load_panel(path: Path) -> dict:
     dup = {x for x in seen if seen.count(x) > 1}
     if dup:
         raise PanelError(f"{p}: itens repetidos {sorted(dup)}")
+    missing: list[str] = []
+    bilingual(d, PANEL_TEXT, p, missing)
+    for x in items:
+        bilingual(x, MARKER_TEXT if d["kind"] == "markers" else GENE_TEXT, f"{p}:{x[key]}", missing)
     d["items"] = items
     d["file"] = p
+    d["missing_en"] = missing
     return d
 
 
@@ -128,6 +168,10 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     try:
         for pnl in load_panels():
-            print(f"ok  {pnl['file']:<24} {pnl['kind']:<8} {len(pnl['items']):>3} itens  aba '{pnl['tab_label']}'  ({pnl['title']})")
+            miss = pnl["missing_en"]
+            print(f"ok  {pnl['file']:<24} {pnl['kind']:<8} {len(pnl['items']):>3} itens  aba '{pnl['tab_label']}' / "
+                  f"'{pnl['tab_label'].en}'  ({pnl['title']})" + (f"  · {len(miss)} texto(s) sem _en" if miss else ""))
+            for m in miss[:5]:
+                print(f"      sem tradução: {m}")
     except PanelError as e:
         sys.exit(f"ERRO: {e}")

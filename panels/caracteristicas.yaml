@@ -10,17 +10,27 @@ kind: markers
 order: 20
 tab: caracteristicas
 tab_label: Características
+tab_label_en: Traits
 icon: eye
 title: Características físicas e sensoriais
+title_en: Physical and sensory traits
 description: >-
   SNPs clássicos de pigmentação, cabelo, cerúmen, paladar, músculo, altura e sangue. Ótimos para estudar herança
   (compare pai, mãe e filho), mas lembre: quase todo traço depende de muitos genes e do ambiente. Um único SNP
   indica uma tendência, não uma certeza.
+description_en: >-
+  Classic SNPs for pigmentation, hair, earwax, taste, muscle, height and blood. Great for studying inheritance
+  (compare father, mother and child), but remember: almost every trait depends on many genes and on the environment.
+  A single SNP indicates a tendency, not a certainty.
 disclaimer: >-
   Associações descritas sobretudo em populações europeias e do leste asiático; em pessoas de ancestralidade
   mista, como a maioria dos brasileiros, a capacidade de previsão é menor.
+disclaimer_en: >-
+  Associations described mainly in European and East Asian populations; in people of mixed ancestry,
+  like most Brazilians, the predictive power is lower.
 source:
   label: MedlinePlus Genetics — traços
+  label_en: MedlinePlus Genetics — traits
   url: https://medlineplus.gov/genetics/understanding/traits/
 
 markers:
@@ -28,64 +38,95 @@ markers:
 - rsid: rs12913832
   gene: HERC2
   category: Olhos
+  category_en: Eyes
   name: HERC2 (controle do OCA2)
+  name_en: HERC2 (OCA2 control)
   trait: Cor dos olhos (azul × castanho)
+  trait_en: Eye color (blue × brown)
   ref: A
   effect: G
   evidence: forte
-  source: {label: MedlinePlus — cor dos olhos, url: "https://medlineplus.gov/genetics/understanding/traits/eyecolor/"}
+  source: {label: MedlinePlus — cor dos olhos, label_en: MedlinePlus — eye color, url: "https://medlineplus.gov/genetics/understanding/traits/eyecolor/"}
   interp:
   - AA — olhos castanhos são o mais provável. Este SNP liga e desliga o gene OCA2, que produz melanina na íris.
   - AG — geralmente castanhos ou intermediários (mel, verde); outros genes ajustam o tom.
   - GG — olhos claros (azuis) são o mais provável. Sozinho, este SNP explica a maior parte dos olhos azuis.
+  interp_en:
+  - AA — brown eyes are the most likely. This SNP switches the OCA2 gene on and off, which makes melanin in the iris.
+  - AG — usually brown or intermediate (hazel, green); other genes adjust the shade.
+  - GG — light (blue) eyes are the most likely. On its own, this SNP explains most blue eyes.
 
 - rsid: rs1805007
   gene: MC1R
   category: Cabelo & pele
+  category_en: Hair & skin
   name: MC1R R151C
+  name_en: MC1R R151C
   trait: Cabelo ruivo, sardas, sensibilidade ao sol
+  trait_en: Red hair, freckles, sun sensitivity
   ref: C
   effect: T
   evidence: forte
-  source: {label: MedlinePlus — cor do cabelo, url: "https://medlineplus.gov/genetics/understanding/traits/haircolor/"}
+  source: {label: MedlinePlus — cor do cabelo, label_en: MedlinePlus — hair color, url: "https://medlineplus.gov/genetics/understanding/traits/haircolor/"}
   interp:
   - CC — sem esta variante "ruiva" do MC1R.
   - CT — uma cópia de alelo "R" do MC1R. Sardas e queimadura solar ficam mais comuns; ruivo é raro com uma cópia só.
   - TT — cabelo ruivo e pele clara são muito prováveis. Ruivos em geral têm 2 alelos R do MC1R (podem ser variantes diferentes).
+  interp_en:
+  - CC — does not carry this "red hair" MC1R variant.
+  - CT — one copy of an MC1R "R" allele. Freckles and sunburn become more common; red hair is rare with just one copy.
+  - TT — red hair and fair skin are very likely. Redheads generally have 2 MC1R R alleles (they can be different variants).
 
 - rsid: rs1805008
   gene: MC1R
   category: Cabelo & pele
+  category_en: Hair & skin
   name: MC1R R160W
+  name_en: MC1R R160W
   trait: Cabelo ruivo, sardas, sensibilidade ao sol
+  trait_en: Red hair, freckles, sun sensitivity
   ref: C
   effect: T
   evidence: forte
-  source: {label: MedlinePlus — cor do cabelo, url: "https://medlineplus.gov/genetics/understanding/traits/haircolor/"}
+  source: {label: MedlinePlus — cor do cabelo, label_en: MedlinePlus — hair color, url: "https://medlineplus.gov/genetics/understanding/traits/haircolor/"}
   interp:
   - CC — sem esta variante "ruiva" do MC1R.
   - CT — uma cópia de alelo "R". Se houver também R151C (outro cartão), são duas cópias R no total.
   - TT — cabelo ruivo e pele clara são muito prováveis.
+  interp_en:
+  - CC — does not carry this "red hair" MC1R variant.
+  - CT — one copy of an "R" allele. If R151C is also present (another card), that makes two R copies in total.
+  - TT — red hair and fair skin are very likely.
 
 - rsid: rs12203592
   gene: IRF4
   category: Cabelo & pele
+  category_en: Hair & skin
   name: IRF4 rs12203592
+  name_en: IRF4 rs12203592
   trait: Sardas, sensibilidade ao sol, cor do cabelo
+  trait_en: Freckles, sun sensitivity, hair color
   ref: C
   effect: T
   evidence: moderada
-  source: {label: MedlinePlus — sardas, url: "https://medlineplus.gov/genetics/understanding/traits/freckles/"}
+  source: {label: MedlinePlus — sardas, label_en: MedlinePlus — freckles, url: "https://medlineplus.gov/genetics/understanding/traits/freckles/"}
   interp:
   - CC — genótipo mais comum fora da Europa; sem esta tendência.
   - CT — tendência leve a sardas e a queimar com o sol.
   - TT — tendência maior a sardas, a queimar com o sol e a cabelo castanho-claro.
+  interp_en:
+  - CC — most common genotype outside Europe; no such tendency.
+  - CT — mild tendency to freckles and to sunburn.
+  - TT — stronger tendency to freckles, to sunburn and to light brown hair.
 
 - rsid: rs1426654
   gene: SLC24A5
   category: Cabelo & pele
+  category_en: Hair & skin
   name: SLC24A5 A111T
+  name_en: SLC24A5 A111T
   trait: Pigmentação da pele
+  trait_en: Skin pigmentation
   ref: G
   effect: A
   evidence: forte
@@ -93,12 +134,19 @@ markers:
   - GG — alelo ancestral, comum na África e no leste da Ásia (pele com mais melanina).
   - AG — uma cópia do alelo associado a pele mais clara. A cor da pele depende de dezenas de genes.
   - AA — duas cópias; quase fixo na Europa e comum no Oriente Médio e no sul da Ásia.
+  interp_en:
+  - GG — ancestral allele, common in Africa and East Asia (skin with more melanin).
+  - AG — one copy of the allele associated with lighter skin. Skin color depends on dozens of genes.
+  - AA — two copies; nearly fixed in Europe and common in the Middle East and South Asia.
 
 - rsid: rs1042602
   gene: TYR
   category: Cabelo & pele
+  category_en: Hair & skin
   name: TYR S192Y
+  name_en: TYR S192Y
   trait: Pigmentação da pele e sardas
+  trait_en: Skin pigmentation and freckles
   ref: C
   effect: A
   evidence: moderada
@@ -106,12 +154,19 @@ markers:
   - CC — genótipo típico.
   - CA — associação leve com pele mais clara e sardas (estudos em europeus).
   - AA — associação leve com pele mais clara e sardas.
+  interp_en:
+  - CC — typical genotype.
+  - CA — mild association with lighter skin and freckles (studies in Europeans).
+  - AA — mild association with lighter skin and freckles.
 
 - rsid: rs12821256
   gene: KITLG
   category: Cabelo & pele
+  category_en: Hair & skin
   name: KITLG (cabelo loiro)
+  name_en: KITLG (blond hair)
   trait: Cabelo loiro
+  trait_en: Blond hair
   ref: T
   effect: C
   evidence: moderada
@@ -119,12 +174,19 @@ markers:
   - TT — genótipo mais comum.
   - TC — leve tendência a cabelo mais claro.
   - CC — tendência maior a cabelo loiro (efeito descrito em europeus).
+  interp_en:
+  - TT — most common genotype.
+  - TC — mild tendency toward lighter hair.
+  - CC — stronger tendency toward blond hair (effect described in Europeans).
 
 - rsid: rs3827760
   gene: EDAR
   category: Cabelo & pele
+  category_en: Hair & skin
   name: EDAR V370A
+  name_en: EDAR V370A
   trait: Espessura do cabelo, formato dos dentes, glândulas sudoríparas
+  trait_en: Hair thickness, tooth shape, sweat glands
   ref: A
   effect: G
   evidence: forte
@@ -132,68 +194,103 @@ markers:
   - AA — genótipo típico na Europa e na África.
   - AG — uma cópia de 370A. Comum no leste da Ásia e entre povos indígenas das Américas; no Brasil, sinal de ancestralidade indígena ou asiática.
   - GG — fios de cabelo mais grossos e lisos, incisivos "em pá" e mais glândulas sudoríparas são comuns.
+  interp_en:
+  - AA — typical genotype in Europe and Africa.
+  - AG — one copy of 370A. Common in East Asia and among Indigenous peoples of the Americas; in Brazil, a sign of Indigenous or Asian ancestry.
+  - GG — thicker, straighter hair strands, "shovel-shaped" incisors and more sweat glands are common.
 
 - rsid: rs17822931
   gene: ABCC11
   category: Cerúmen & odor
+  category_en: Earwax & odor
   name: ABCC11 538G>A
+  name_en: ABCC11 538G>A
   trait: Tipo de cerúmen (cera do ouvido) e odor axilar
+  trait_en: Earwax type and underarm odor
   ref: C
   effect: T
   evidence: forte
-  source: {label: MedlinePlus — cerúmen, url: "https://medlineplus.gov/genetics/understanding/traits/earwax/"}
+  source: {label: MedlinePlus — cerúmen, label_en: MedlinePlus — earwax, url: "https://medlineplus.gov/genetics/understanding/traits/earwax/"}
   interp:
   - CC — cerúmen úmido (pegajoso, amarelado), o tipo mais comum fora do leste asiático.
   - CT — cerúmen úmido (o alelo úmido é dominante).
   - TT — cerúmen seco e menos odor axilar; frequente no leste da Ásia. Um dos raros traços quase mendelianos.
+  interp_en:
+  - CC — wet earwax (sticky, yellowish), the most common type outside East Asia.
+  - CT — wet earwax (the wet allele is dominant).
+  - TT — dry earwax and less underarm odor; frequent in East Asia. One of the few nearly Mendelian traits.
 
 - rsid: rs10246939
   gene: TAS2R38
   category: Paladar
+  category_en: Taste
   name: TAS2R38 I296V (haplótipo PAV/AVI)
+  name_en: TAS2R38 I296V (PAV/AVI haplotype)
   trait: Sentir o amargo do PTC/PROP (couve, brócolis, rúcula)
+  trait_en: Tasting the bitterness of PTC/PROP (kale, broccoli, arugula)
   ref: T
   effect: C
   evidence: forte
   source: {label: OMIM 171200 — PTC tasting, url: "https://omim.org/entry/171200"}
   interp:
-  - TT — provável "não provador" (haplótipo AVI/AVI): pouca percepção do amargo do PTC/PROP.
+  - 'TT — provável "não provador" (haplótipo AVI/AVI): pouca percepção do amargo do PTC/PROP.'
   - TC — provador (um haplótipo PAV basta).
   - CC — provador, em geral com percepção mais intensa do amargo.
+  interp_en:
+  - 'TT — likely "non-taster" (AVI/AVI haplotype): little perception of PTC/PROP bitterness.'
+  - TC — taster (one PAV haplotype is enough).
+  - CC — taster, usually with a more intense perception of bitterness.
 
 - rsid: rs1815739
   gene: ACTN3
   category: Músculo
+  category_en: Muscle
   name: ACTN3 R577X
+  name_en: ACTN3 R577X
   trait: Alfa-actinina-3 nas fibras musculares rápidas
+  trait_en: Alpha-actinin-3 in fast-twitch muscle fibers
   ref: C
   effect: T
   evidence: moderada
-  source: {label: MedlinePlus — desempenho atlético, url: "https://medlineplus.gov/genetics/understanding/traits/athleticperformance/"}
+  source: {label: MedlinePlus — desempenho atlético, label_en: MedlinePlus — athletic performance, url: "https://medlineplus.gov/genetics/understanding/traits/athleticperformance/"}
   interp:
   - CC (RR) — alfa-actinina-3 presente; genótipo mais frequente em velocistas de elite.
   - CT (RX) — alfa-actinina-3 presente.
   - TT (XX) — sem alfa-actinina-3 (cerca de 18% dos europeus), sem nenhuma doença. Um pouco mais comum em atletas de resistência; o efeito no dia a dia é pequeno.
+  interp_en:
+  - CC (RR) — alpha-actinin-3 present; most frequent genotype among elite sprinters.
+  - CT (RX) — alpha-actinin-3 present.
+  - TT (XX) — no alpha-actinin-3 (about 18% of Europeans), without any disease. Slightly more common in endurance athletes; the everyday effect is small.
 
 - rsid: rs1042725
   gene: HMGA2
   category: Altura (exemplo poligênico)
+  category_en: Height (polygenic example)
   name: HMGA2 rs1042725
+  name_en: HMGA2 rs1042725
   trait: Altura
+  trait_en: Height
   ref: T
   effect: C
   evidence: forte
-  source: {label: MedlinePlus — altura, url: "https://medlineplus.gov/genetics/understanding/traits/height/"}
+  source: {label: MedlinePlus — altura, label_en: MedlinePlus — height, url: "https://medlineplus.gov/genetics/understanding/traits/height/"}
   interp:
   - TT — referência.
   - TC — cerca de +0,4 cm em média em relação a TT.
   - CC — cerca de +0,8 cm em média. Exemplo de efeito minúsculo, com associação muito replicada; a altura depende de milhares de variantes e da nutrição.
+  interp_en:
+  - TT — reference.
+  - TC — about +0.4 cm on average compared with TT.
+  - CC — about +0.8 cm on average. An example of a tiny effect with a highly replicated association; height depends on thousands of variants and on nutrition.
 
 - rsid: rs2814778
   gene: ACKR1 (DARC)
   category: Sangue
+  category_en: Blood
   name: Duffy-nulo (FY*O)
+  name_en: Duffy-null (FY*O)
   trait: Antígeno Duffy nas hemácias e malária vivax
+  trait_en: Duffy antigen on red blood cells and vivax malaria
   ref: T
   effect: C
   evidence: forte
@@ -201,3 +298,7 @@ markers:
   - TT — Duffy positivo (antígeno presente nas hemácias).
   - TC — portador de um alelo Duffy-nulo.
   - CC — Duffy-nulo nas hemácias. Protege contra a malária por P. vivax e é comum em populações africanas; costuma vir com contagem de neutrófilos mais baixa, sem doença.
+  interp_en:
+  - TT — Duffy positive (antigen present on red blood cells).
+  - TC — carrier of one Duffy-null allele.
+  - CC — Duffy-null on red blood cells. Protects against P. vivax malaria and is common in African populations; usually comes with a lower neutrophil count, without disease.

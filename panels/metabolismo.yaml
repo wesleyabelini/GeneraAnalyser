@@ -12,10 +12,14 @@ kind: markers
 order: 10
 tab: metab
 tab_label: Metabolismo
+tab_label_en: Metabolism
 icon: apple
 title: Metabolismo & nutrição
+title_en: Metabolism & nutrition
 description: Painel curado de marcadores com efeito bem replicado (folato, cafeína, lactose, lipídios, glicose, ferro, álcool, vitaminas). A maioria tem efeito modesto e interage com dieta e estilo de vida.
   Alelos na fita + do GRCh37, conferidos contra o ClinVar quando disponível.
+description_en: Curated panel of markers with well-replicated effects (folate, caffeine, lactose, lipids, glucose, iron, alcohol, vitamins). Most have modest effects and interact with diet and lifestyle.
+  Alleles on the GRCh37 + strand, checked against ClinVar when available.
 source:
   label: dbSNP / ClinVar (NCBI)
   url: https://www.ncbi.nlm.nih.gov/snp/
@@ -25,8 +29,11 @@ markers:
 - rsid: rs1801133
   gene: MTHFR
   category: Folato & Metilação
+  category_en: Folate & Methylation
   name: MTHFR C677T
+  name_en: MTHFR C677T
   trait: Atividade da MTHFR / homocisteína
+  trait_en: MTHFR activity / homocysteine
   ref: G
   effect: A
   evidence: forte
@@ -34,12 +41,19 @@ markers:
   - 677CC — atividade enzimática típica.
   - 677CT — atividade ~65% da típica; efeito clínico geralmente pequeno.
   - 677TT — atividade ~30%; homocisteína tende a subir quando a ingestão de folato/B2 é baixa.
+  interp_en:
+  - 677CC — typical enzyme activity.
+  - 677CT — activity ~65% of typical; clinical effect usually small.
+  - 677TT — activity ~30%; homocysteine tends to rise when folate/B2 intake is low.
 
 - rsid: rs1801131
   gene: MTHFR
   category: Folato & Metilação
+  category_en: Folate & Methylation
   name: MTHFR A1298C
+  name_en: MTHFR A1298C
   trait: Atividade da MTHFR
+  trait_en: MTHFR activity
   ref: T
   effect: G
   evidence: moderada
@@ -47,12 +61,19 @@ markers:
   - 1298AA — típico.
   - 1298AC — redução leve de atividade.
   - 1298CC — redução moderada; relevância maior se combinado com 677T.
+  interp_en:
+  - 1298AA — typical.
+  - 1298AC — mild reduction in activity.
+  - 1298CC — moderate reduction; more relevant if combined with 677T.
 
 - rsid: rs1805087
   gene: MTR
   category: Folato & Metilação
+  category_en: Folate & Methylation
   name: MTR A2756G
+  name_en: MTR A2756G
   trait: Metionina sintase (remetilação da homocisteína, B12)
+  trait_en: Methionine synthase (homocysteine remethylation, B12)
   ref: A
   effect: G
   evidence: fraca
@@ -60,12 +81,19 @@ markers:
   - AA — típico.
   - AG — uma cópia da variante D919G; efeito modesto.
   - GG — duas cópias D919G; efeito modesto sobre homocisteína.
+  interp_en:
+  - AA — typical.
+  - AG — one copy of the D919G variant; modest effect.
+  - GG — two copies of D919G; modest effect on homocysteine.
 
 - rsid: rs1801394
   gene: MTRR
   category: Folato & Metilação
+  category_en: Folate & Methylation
   name: MTRR A66G
+  name_en: MTRR A66G
   trait: Regeneração da metionina sintase (B12)
+  trait_en: Methionine synthase regeneration (B12)
   ref: A
   effect: G
   evidence: fraca
@@ -73,12 +101,19 @@ markers:
   - AA — típico.
   - AG — efeito pequeno.
   - GG — associado a uso menos eficiente de B12; efeito pequeno.
+  interp_en:
+  - AA — typical.
+  - AG — small effect.
+  - GG — associated with less efficient use of B12; small effect.
 
 - rsid: rs601338
   gene: FUT2
   category: Folato & Metilação
+  category_en: Folate & Methylation
   name: FUT2 W143X (não-secretor)
+  name_en: FUT2 W143X (non-secretor)
   trait: Status secretor / níveis de vitamina B12
+  trait_en: Secretor status / vitamin B12 levels
   ref: G
   effect: A
   evidence: moderada
@@ -86,12 +121,19 @@ markers:
   - Secretor.
   - Secretor (portador de 1 alelo não-secretor).
   - Não-secretor — associado a B12 sérica mais ALTA e microbiota diferente.
+  interp_en:
+  - Secretor.
+  - Secretor (carrier of 1 non-secretor allele).
+  - Non-secretor — associated with HIGHER serum B12 and a different gut microbiota.
 
 - rsid: rs762551
   gene: CYP1A2
   category: Cafeína
+  category_en: Caffeine
   name: CYP1A2*1F
+  name_en: CYP1A2*1F
   trait: Indutibilidade da CYP1A2 (metabolização de cafeína)
+  trait_en: CYP1A2 inducibility (caffeine metabolism)
   ref: A
   effect: C
   evidence: moderada
@@ -99,12 +141,19 @@ markers:
   - AA — metabolizador rápido/induzível de cafeína.
   - AC — metabolização intermediária.
   - CC — metabolização mais lenta; alguns estudos associam alto consumo de café a maior risco cardiovascular neste grupo.
+  interp_en:
+  - AA — fast/inducible caffeine metabolizer.
+  - AC — intermediate metabolism.
+  - CC — slower metabolism; some studies associate high coffee intake with higher cardiovascular risk in this group.
 
 - rsid: rs2472297
   gene: CYP1A1/CYP1A2
   category: Cafeína
+  category_en: Caffeine
   name: CYP1A1-CYP1A2 intergênico
+  name_en: CYP1A1-CYP1A2 intergenic
   trait: Consumo habitual de cafeína (GWAS)
+  trait_en: Habitual caffeine intake (GWAS)
   ref: C
   effect: T
   evidence: forte
@@ -112,12 +161,19 @@ markers:
   - CC — tendência a menor consumo habitual.
   - CT — intermediário.
   - TT — associado a maior consumo habitual de café.
+  interp_en:
+  - CC — tendency toward lower habitual intake.
+  - CT — intermediate.
+  - TT — associated with higher habitual coffee intake.
 
 - rsid: rs5751876
   gene: ADORA2A
   category: Cafeína
+  category_en: Caffeine
   name: ADORA2A 1976T>C
+  name_en: ADORA2A 1976T>C
   trait: Ansiedade/sono induzidos por cafeína
+  trait_en: Caffeine-induced anxiety/sleep effects
   ref: C
   effect: T
   evidence: moderada
@@ -125,12 +181,19 @@ markers:
   - Menor sensibilidade relatada à ansiedade induzida por cafeína.
   - Sensibilidade intermediária.
   - TT — maior sensibilidade relatada (ansiedade, sono pior com cafeína).
+  interp_en:
+  - Lower reported sensitivity to caffeine-induced anxiety.
+  - Intermediate sensitivity.
+  - TT — higher reported sensitivity (anxiety, worse sleep with caffeine).
 
 - rsid: rs4988235
   gene: MCM6/LCT
   category: Lactose
+  category_en: Lactose
   name: LCT -13910C>T
+  name_en: LCT -13910C>T
   trait: Persistência da lactase na vida adulta
+  trait_en: Lactase persistence in adulthood
   ref: G
   effect: A
   evidence: forte
@@ -138,12 +201,19 @@ markers:
   - GG — provável não-persistência da lactase (tendência à intolerância à lactose na vida adulta).
   - AG — persistência da lactase (dominante).
   - AA — persistência da lactase.
+  interp_en:
+  - GG — likely lactase non-persistence (tendency toward lactose intolerance in adulthood).
+  - AG — lactase persistence (dominant).
+  - AA — lactase persistence.
 
 - rsid: rs10455872
   gene: LPA
   category: Lipídios
+  category_en: Lipids
   name: LPA rs10455872
+  name_en: LPA rs10455872
   trait: Lipoproteína(a)
+  trait_en: Lipoprotein(a)
   ref: A
   effect: G
   evidence: forte
@@ -151,12 +221,19 @@ markers:
   - AA — sem este alelo de Lp(a) elevada.
   - AG — associado a Lp(a) elevada e maior risco coronariano; vale dosar Lp(a).
   - GG — Lp(a) tipicamente bem elevada.
+  interp_en:
+  - AA — does not carry this elevated-Lp(a) allele.
+  - AG — associated with elevated Lp(a) and higher coronary risk; worth measuring Lp(a).
+  - GG — Lp(a) typically markedly elevated.
 
 - rsid: rs3798220
   gene: LPA
   category: Lipídios
+  category_en: Lipids
   name: LPA I4399M
+  name_en: LPA I4399M
   trait: Lipoproteína(a)
+  trait_en: Lipoprotein(a)
   ref: T
   effect: C
   evidence: forte
@@ -164,12 +241,19 @@ markers:
   - TT — típico.
   - TC — associado a Lp(a) elevada.
   - CC — Lp(a) elevada.
+  interp_en:
+  - TT — typical.
+  - TC — associated with elevated Lp(a).
+  - CC — elevated Lp(a).
 
 - rsid: rs11591147
   gene: PCSK9
   category: Lipídios
+  category_en: Lipids
   name: PCSK9 R46L
+  name_en: PCSK9 R46L
   trait: LDL-colesterol
+  trait_en: LDL cholesterol
   ref: G
   effect: T
   evidence: forte
@@ -177,12 +261,19 @@ markers:
   - GG — típico.
   - 'GT — perda de função da PCSK9: LDL mais baixo, menor risco coronariano.'
   - TT — LDL mais baixo.
+  interp_en:
+  - GG — typical.
+  - 'GT — PCSK9 loss of function: lower LDL, lower coronary risk.'
+  - TT — lower LDL.
 
 - rsid: rs662799
   gene: APOA5
   category: Lipídios
+  category_en: Lipids
   name: APOA5 -1131T>C
+  name_en: APOA5 -1131T>C
   trait: Triglicerídeos
+  trait_en: Triglycerides
   ref: A
   effect: G
   evidence: forte
@@ -190,12 +281,19 @@ markers:
   - AA — típico.
   - AG — triglicerídeos tendem a ser mais altos.
   - GG — triglicerídeos tendem a ser mais altos.
+  interp_en:
+  - AA — typical.
+  - AG — triglycerides tend to be higher.
+  - GG — triglycerides tend to be higher.
 
 - rsid: rs174537
   gene: FADS1
   category: Lipídios
+  category_en: Lipids
   name: FADS1 rs174537
+  name_en: FADS1 rs174537
   trait: Conversão de ômega-3/6 de cadeia longa
+  trait_en: Long-chain omega-3/6 conversion
   ref: G
   effect: T
   evidence: forte
@@ -203,12 +301,19 @@ markers:
   - GG — conversão eficiente (ALA→EPA, LA→AA).
   - GT — intermediário.
   - TT — conversão menos eficiente; ingestão direta de EPA/DHA pode ser mais relevante.
+  interp_en:
+  - GG — efficient conversion (ALA→EPA, LA→AA).
+  - GT — intermediate.
+  - TT — less efficient conversion; direct intake of EPA/DHA may be more relevant.
 
 - rsid: rs7903146
   gene: TCF7L2
   category: Glicose & Peso
+  category_en: Glucose & Weight
   name: TCF7L2 rs7903146
+  name_en: TCF7L2 rs7903146
   trait: Risco de diabetes tipo 2
+  trait_en: Type 2 diabetes risk
   ref: C
   effect: T
   evidence: forte
@@ -216,12 +321,19 @@ markers:
   - CC — risco basal.
   - CT — risco ~1,4×.
   - TT — risco ~2×; o fator genético comum mais forte para DM2.
+  interp_en:
+  - CC — baseline risk.
+  - CT — risk ~1.4×.
+  - TT — risk ~2×; the strongest common genetic factor for T2D.
 
 - rsid: rs13266634
   gene: SLC30A8
   category: Glicose & Peso
+  category_en: Glucose & Weight
   name: SLC30A8 R325W
+  name_en: SLC30A8 R325W
   trait: Risco de diabetes tipo 2
+  trait_en: Type 2 diabetes risk
   ref: T
   effect: C
   evidence: moderada
@@ -229,12 +341,19 @@ markers:
   - TT — menor risco.
   - CT — intermediário.
   - CC — genótipo mais comum, risco ligeiramente maior.
+  interp_en:
+  - TT — lower risk.
+  - CT — intermediate.
+  - CC — most common genotype, slightly higher risk.
 
 - rsid: rs1801282
   gene: PPARG
   category: Glicose & Peso
+  category_en: Glucose & Weight
   name: PPARG P12A
+  name_en: PPARG P12A
   trait: Sensibilidade à insulina
+  trait_en: Insulin sensitivity
   ref: C
   effect: G
   evidence: moderada
@@ -243,12 +362,19 @@ markers:
   - CC (Pro/Pro) — genótipo comum.
   - CG (Pro/Ala) — associado a risco de DM2 ligeiramente menor.
   - GG (Ala/Ala) — risco de DM2 menor.
+  interp_en:
+  - CC (Pro/Pro) — common genotype.
+  - CG (Pro/Ala) — associated with slightly lower T2D risk.
+  - GG (Ala/Ala) — lower T2D risk.
 
 - rsid: rs9939609
   gene: FTO
   category: Glicose & Peso
+  category_en: Glucose & Weight
   name: FTO rs9939609
+  name_en: FTO rs9939609
   trait: IMC / obesidade
+  trait_en: BMI / obesity
   ref: T
   effect: A
   evidence: forte
@@ -257,12 +383,19 @@ markers:
   - TT — risco basal.
   - AT — +~0,4 kg/m² em média.
   - AA — +~0,8 kg/m²; efeito atenuado por atividade física.
+  interp_en:
+  - TT — baseline risk.
+  - AT — +~0.4 kg/m² on average.
+  - AA — +~0.8 kg/m²; effect attenuated by physical activity.
 
 - rsid: rs17782313
   gene: MC4R
   category: Glicose & Peso
+  category_en: Glucose & Weight
   name: MC4R rs17782313
+  name_en: MC4R rs17782313
   trait: IMC / apetite
+  trait_en: BMI / appetite
   ref: T
   effect: C
   evidence: moderada
@@ -270,12 +403,19 @@ markers:
   - TT — risco basal.
   - CT — leve aumento de IMC.
   - CC — leve aumento de IMC.
+  interp_en:
+  - TT — baseline risk.
+  - CT — slight increase in BMI.
+  - CC — slight increase in BMI.
 
 - rsid: rs1800562
   gene: HFE
   category: Ferro
+  category_en: Iron
   name: HFE C282Y
+  name_en: HFE C282Y
   trait: Hemocromatose hereditária
+  trait_en: Hereditary hemochromatosis
   ref: G
   effect: A
   evidence: forte
@@ -283,12 +423,19 @@ markers:
   - GG — não portador de C282Y.
   - GA — portador de C282Y (sem doença isoladamente; atenção se H63D também presente).
   - 'AA — homozigoto C282Y: genótipo de hemocromatose; avaliar ferritina e saturação de transferrina.'
+  interp_en:
+  - GG — not a C282Y carrier.
+  - GA — C282Y carrier (no disease on its own; take note if H63D is also present).
+  - 'AA — C282Y homozygote: hemochromatosis genotype; check ferritin and transferrin saturation.'
 
 - rsid: rs1799945
   gene: HFE
   category: Ferro
+  category_en: Iron
   name: HFE H63D
+  name_en: HFE H63D
   trait: Absorção de ferro
+  trait_en: Iron absorption
   ref: C
   effect: G
   evidence: moderada
@@ -297,12 +444,19 @@ markers:
   - CC — não portador.
   - CG — portador de H63D (efeito leve).
   - GG — homozigoto H63D; sobrecarga de ferro geralmente leve.
+  interp_en:
+  - CC — not a carrier.
+  - CG — H63D carrier (mild effect).
+  - GG — H63D homozygote; iron overload usually mild.
 
 - rsid: rs671
   gene: ALDH2
   category: Álcool
+  category_en: Alcohol
   name: ALDH2*2 (E504K)
+  name_en: ALDH2*2 (E504K)
   trait: Metabolização do acetaldeído
+  trait_en: Acetaldehyde metabolism
   ref: G
   effect: A
   evidence: forte
@@ -310,12 +464,19 @@ markers:
   - GG — ALDH2 funcional.
   - 'GA — ALDH2 muito reduzida: rubor facial; álcool eleva risco de câncer de esôfago.'
   - 'AA — ALDH2 praticamente inativa: forte intolerância ao álcool.'
+  interp_en:
+  - GG — functional ALDH2.
+  - 'GA — greatly reduced ALDH2: facial flushing; alcohol raises the risk of esophageal cancer.'
+  - 'AA — ALDH2 practically inactive: strong alcohol intolerance.'
 
 - rsid: rs1229984
   gene: ADH1B
   category: Álcool
+  category_en: Alcohol
   name: ADH1B*2 (R48H)
+  name_en: ADH1B*2 (R48H)
   trait: Velocidade de oxidação do etanol
+  trait_en: Rate of ethanol oxidation
   ref: C
   effect: T
   evidence: forte
@@ -323,12 +484,19 @@ markers:
   - CC — típico.
   - 'CT — ADH1B rápida: protetor contra dependência de álcool.'
   - TT — ADH1B rápida.
+  interp_en:
+  - CC — typical.
+  - 'CT — fast ADH1B: protective against alcohol dependence.'
+  - TT — fast ADH1B.
 
 - rsid: rs12934922
   gene: BCO1
   category: Vitaminas
+  category_en: Vitamins
   name: BCO1 R267S
+  name_en: BCO1 R267S
   trait: Conversão de β-caroteno em vitamina A
+  trait_en: Conversion of β-carotene to vitamin A
   ref: A
   effect: T
   evidence: moderada
@@ -337,12 +505,19 @@ markers:
   - AA — conversão típica.
   - AT — conversão reduzida.
   - TT — conversão reduzida.
+  interp_en:
+  - AA — typical conversion.
+  - AT — reduced conversion.
+  - TT — reduced conversion.
 
 - rsid: rs7501331
   gene: BCO1
   category: Vitaminas
+  category_en: Vitamins
   name: BCO1 A379V
+  name_en: BCO1 A379V
   trait: Conversão de β-caroteno em vitamina A
+  trait_en: Conversion of β-carotene to vitamin A
   ref: C
   effect: T
   evidence: moderada
@@ -350,3 +525,7 @@ markers:
   - CC — conversão típica.
   - CT — conversão reduzida.
   - TT — conversão reduzida.
+  interp_en:
+  - CC — typical conversion.
+  - CT — reduced conversion.
+  - TT — reduced conversion.

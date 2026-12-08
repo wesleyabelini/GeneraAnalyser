@@ -2,9 +2,15 @@ import { ExternalLink, Loader2, Star } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Links, QC, Sample, Variant } from "../lib/api";
 import { CLASS_META, QC_META, SAMPLE_COLOR, SAMPLE_LABEL, sv, zygLabel } from "../lib/format";
+import { t } from "../lib/i18n";
 import { Term } from "./Term";
 
-const ZYG_TERM: Record<string, string> = { heterozigoto: "heterozigoto", homozigoto: "homozigoto", hemizigoto: "hemizigoto", "sem chamada": "callrate", "ref/ref": "homozigoto" };
+/** Termo do glossário para o rótulo de zigosidade (mesma lógica de zygLabel, independente do idioma). */
+function zygTerm(d: number | null, gt: string): string {
+  if (d == null) return gt === "--" ? "callrate" : "genotipo";
+  if (gt.length === 1) return d ? "hemizigoto" : "genotipo";
+  return d === 1 ? "heterozigoto" : d === 0 || d === 2 ? "homozigoto" : "genotipo";
+}
 
 export function SigBadge({ cls, text }: { cls: string; text?: string }) {
   const m = CLASS_META[cls] ?? CLASS_META.other;
@@ -19,7 +25,7 @@ export function QcBadge({ qc }: { qc: QC }) {
 
 export function Stars({ n }: { n: number }) {
   return (
-    <span className="inline-flex" title={`${n}/4 estrelas de revisão ClinVar`}>
+    <span className="inline-flex" title={t(`${n}/4 estrelas de revisão ClinVar`, `${n}/4 ClinVar review stars`)}>
       {[0, 1, 2, 3].map((i) => (
         <Star key={i} size={11} className={i < n ? "fill-amber-400 text-amber-400" : "text-slate-700"} />
       ))}
@@ -32,7 +38,7 @@ export function Genotype({ v, s, compact }: { v: Variant; s: Sample; compact?: b
   const gt: string | null = sv(v, s, "gt");
   const d: number | null = sv(v, s, "dosage");
   const qc: QC = sv(v, s, "qc");
-  if (gt == null) return <span className="text-xs text-slate-600">não coberto</span>;
+  if (gt == null) return <span className="text-xs text-slate-600">{t("não coberto", "not covered")}</span>;
   const letters = gt.split("");
   const alt = v.alt.length === 1 ? v.alt : v.ref.length > v.alt.length ? "D" : "I";
   return (
@@ -45,7 +51,7 @@ export function Genotype({ v, s, compact }: { v: Variant; s: Sample; compact?: b
         </span>
         {!compact && <QcBadge qc={qc} />}
       </span>
-      {!compact && <span className="text-[11px] text-slate-500"><Term k={ZYG_TERM[zygLabel(d, gt)] ?? "genotipo"}>{zygLabel(d, gt)}</Term></span>}
+      {!compact && <span className="text-[11px] text-slate-500"><Term k={zygTerm(d, gt)}>{zygLabel(d, gt)}</Term></span>}
     </span>
   );
 }
@@ -70,7 +76,7 @@ export function LinkBar({ links }: { links: Links }) {
 export function Spinner({ label }: { label?: string }) {
   return (
     <div className="flex items-center gap-2 p-6 text-sm text-slate-400">
-      <Loader2 size={16} className="animate-spin" /> {label ?? "Carregando…"}
+      <Loader2 size={16} className="animate-spin" /> {label ?? t("Carregando…", "Loading…")}
     </div>
   );
 }

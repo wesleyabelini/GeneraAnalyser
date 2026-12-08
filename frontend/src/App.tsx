@@ -3,6 +3,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { VariantDrawer } from "./components/VariantDrawer";
 import { api, type PanelMeta, type Profile } from "./lib/api";
 import { PROFILE_BG, SAMPLE_LABEL } from "./lib/format";
+import { t } from "./lib/i18n";
 import { useStore } from "./lib/store";
 import { useAsync } from "./lib/useAsync";
 import { ChatPanel } from "./panels/ChatPanel";
@@ -20,15 +21,15 @@ const ICONS: Record<string, ReactNode> = {
   apple: <Apple size={15} />, eye: <Eye size={15} />, shield: <ShieldCheck size={15} />,
 };
 const FIXED_HEAD: Tab[] = [
-  { id: "overview", label: "Visão geral", icon: <LayoutGrid size={15} />, el: () => <Overview /> },
-  { id: "neuro", label: "Neurologia & EOAD", icon: <Brain size={15} />, el: () => <NeuroPanel /> },
-  { id: "pgx", label: "Farmacogenômica", icon: <Pill size={15} />, el: () => <PgxPanel /> },
+  { id: "overview", get label() { return t("Visão geral", "Overview"); }, icon: <LayoutGrid size={15} />, el: () => <Overview /> },
+  { id: "neuro", get label() { return t("Neurologia & EOAD", "Neurology & EOAD"); }, icon: <Brain size={15} />, el: () => <NeuroPanel /> },
+  { id: "pgx", get label() { return t("Farmacogenômica", "Pharmacogenomics"); }, icon: <Pill size={15} />, el: () => <PgxPanel /> },
 ];
 const FIXED_TAIL: Tab[] = [
-  { id: "clinvar", label: "ClinVar / Raras", icon: <ShieldAlert size={15} />, el: () => <ClinvarPanel /> },
-  { id: "heranca", label: "Herança", icon: <GitBranch size={15} />, el: () => <InheritancePanel /> },
-  { id: "chat", label: "Chat LLM", icon: <MessageSquare size={15} />, el: () => <ChatPanel /> },
-  { id: "aprender", label: "Aprender", icon: <GraduationCap size={15} />, el: () => <LearnPanel /> },
+  { id: "clinvar", get label() { return t("ClinVar / Raras", "ClinVar / Rare"); }, icon: <ShieldAlert size={15} />, el: () => <ClinvarPanel /> },
+  { id: "heranca", get label() { return t("Herança", "Inheritance"); }, icon: <GitBranch size={15} />, el: () => <InheritancePanel /> },
+  { id: "chat", get label() { return t("Chat LLM", "LLM chat"); }, icon: <MessageSquare size={15} />, el: () => <ChatPanel /> },
+  { id: "aprender", get label() { return t("Aprender", "Learn"); }, icon: <GraduationCap size={15} />, el: () => <LearnPanel /> },
 ];
 
 /** Abas dos painéis YAML (panels/*.yaml): uma por 'tab'; painéis de genes com a mesma aba são agrupados. */
@@ -67,7 +68,7 @@ export default function App() {
 }
 
 function Header() {
-  const { family, profile, setProfile, showArtifacts, setShowArtifacts, studyMode, setStudyMode, model, setModel, openRsid } = useStore();
+  const { family, profile, setProfile, showArtifacts, setShowArtifacts, studyMode, setStudyMode, model, setModel, openRsid, lang, setLang } = useStore();
   const [q, setQ] = useState("");
   const [llm, setLlm] = useState<{ online: boolean; models: string[]; default: string | null } | null>(null);
   useEffect(() => {
@@ -75,7 +76,7 @@ function Header() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const profiles: { id: Profile; label: string }[] = [
-    ...family.map((s) => ({ id: s as Profile, label: SAMPLE_LABEL[s] })), { id: "compare", label: family.length > 2 ? "Família" : "Comparativo" },
+    ...family.map((s) => ({ id: s as Profile, label: SAMPLE_LABEL[s] })), { id: "compare", label: family.length > 2 ? t("Família", "Family") : t("Comparativo", "Compare") },
   ];
   return (
     <header className="sticky top-0 z-30 border-b border-slate-800 bg-slate-950/95 backdrop-blur">
@@ -93,19 +94,27 @@ function Header() {
             </button>
           ))}
         </div>
-        <label className="flex items-center gap-1.5 text-xs text-slate-400" title="Mostrar chamadas classificadas como artefato provável pelo QC">
-          <input type="checkbox" checked={showArtifacts} onChange={(e) => setShowArtifacts(e.target.checked)} /> mostrar artefatos
+        <label className="flex items-center gap-1.5 text-xs text-slate-400" title={t("Mostrar chamadas classificadas como artefato provável pelo QC", "Show calls classified as likely artifacts by QC")}>
+          <input type="checkbox" checked={showArtifacts} onChange={(e) => setShowArtifacts(e.target.checked)} /> {t("mostrar artefatos", "show artifacts")}
         </label>
-        <button onClick={() => setStudyMode(!studyMode)} title="Modo estudo: termos sublinhados mostram a definição ao passar o mouse"
+        <button onClick={() => setStudyMode(!studyMode)} title={t("Modo estudo: termos sublinhados mostram a definição ao passar o mouse", "Study mode: underlined terms show a definition on hover")}
           className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium ring-1 ${studyMode ? "bg-indigo-500/15 text-indigo-200 ring-indigo-500/40" : "text-slate-400 ring-slate-700 hover:text-slate-200"}`}>
-          <GraduationCap size={14} /> modo estudo {studyMode ? "ligado" : "desligado"}
+          <GraduationCap size={14} /> {studyMode ? t("modo estudo ligado", "study mode on") : t("modo estudo desligado", "study mode off")}
         </button>
         <form className="relative ml-auto" onSubmit={(e) => { e.preventDefault(); const r = q.trim().toLowerCase(); if (/^rs\d+$/.test(r)) openRsid(r); }}>
           <Search size={14} className="absolute left-2.5 top-2.5 text-slate-500" />
-          <input className="input w-48 pl-8" placeholder="buscar rsID (ex. rs1801133)" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input className="input w-48 pl-8" placeholder={t("buscar rsID (ex. rs1801133)", "search rsID (e.g. rs1801133)")} value={q} onChange={(e) => setQ(e.target.value)} />
         </form>
+        <div className="flex rounded-lg border border-slate-700 p-0.5" role="group" aria-label={t("Idioma", "Language")}>
+          {(["pt", "en"] as const).map((l) => (
+            <button key={l} onClick={() => setLang(l)} aria-pressed={lang === l}
+              className={`rounded-md px-2 py-1 text-xs font-semibold ${lang === l ? "bg-slate-700 text-white" : "text-slate-400 hover:text-slate-200"}`}>
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </div>
         <div className="flex items-center gap-1.5 text-xs">
-          <span className={`h-2 w-2 rounded-full ${llm?.online ? "bg-emerald-400" : "bg-rose-500"}`} title={llm?.online ? "LLM local online" : "LLM local offline"} />
+          <span className={`h-2 w-2 rounded-full ${llm?.online ? "bg-emerald-400" : "bg-rose-500"}`} title={llm?.online ? t("LLM local online", "Local LLM online") : t("LLM local offline", "Local LLM offline")} />
           {llm?.online ? (
             <select className="input py-1 text-xs" value={model ?? ""} onChange={(e) => setModel(e.target.value)}>
               {llm.models.map((m) => <option key={m}>{m}</option>)}

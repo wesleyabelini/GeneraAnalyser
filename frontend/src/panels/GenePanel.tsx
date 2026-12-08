@@ -4,17 +4,22 @@ import { Term } from "../components/Term";
 import { Callout, LinkBar, QcBadge, SampleTag, SectionTitle, Spinner, Stat } from "../components/ui";
 import { api, type GeneCall, type GeneItem, type GeneLevel, type PanelMeta, type Sample } from "../lib/api";
 import { fmtPos, sv } from "../lib/format";
+import { t } from "../lib/i18n";
 import { useStore } from "../lib/store";
 import { useAsync } from "../lib/useAsync";
 import { CodeToggle } from "./MarkerPanel";
 
+// Chaves de nível (achado/portador/artefato/nada) vêm do backend sem tradução; só os rótulos mudam.
 const LEVEL_META: Record<GeneLevel, { label: string; cls: string }> = {
-  achado: { label: "a confirmar", cls: "bg-rose-500/15 text-rose-200 ring-rose-500/40" },
-  portador: { label: "portador", cls: "bg-amber-500/15 text-amber-200 ring-amber-500/40" },
-  artefato: { label: "só artefatos", cls: "bg-slate-600/15 text-slate-400 ring-slate-600/40" },
-  nada: { label: "nada detectado", cls: "bg-transparent text-slate-500 ring-slate-700" },
+  achado: { get label() { return t("a confirmar", "to confirm"); }, cls: "bg-rose-500/15 text-rose-200 ring-rose-500/40" },
+  portador: { get label() { return t("portador", "carrier"); }, cls: "bg-amber-500/15 text-amber-200 ring-amber-500/40" },
+  artefato: { get label() { return t("só artefatos", "artifacts only"); }, cls: "bg-slate-600/15 text-slate-400 ring-slate-600/40" },
+  nada: { get label() { return t("nada detectado", "nothing detected"); }, cls: "bg-transparent text-slate-500 ring-slate-700" },
 };
-const INHERIT_LABEL: Record<string, string> = { AD: "dominante", AR: "recessiva", SD: "semidominante", XL: "ligada ao X" };
+const INHERIT_LABEL: Record<string, string> = {
+  get AD() { return t("dominante", "dominant"); }, get AR() { return t("recessiva", "recessive"); },
+  get SD() { return t("semidominante", "semidominant"); }, get XL() { return t("ligada ao X", "X-linked"); },
+};
 
 /** Aba que agrupa os painéis de genes (ACMG SF, portador…) com um seletor. */
 export function GenesTab({ panels }: { panels: PanelMeta[] }) {
@@ -53,34 +58,34 @@ export function GenePanel({ id }: { id: string }) {
     <div className="space-y-4">
       <Callout tone="warn"><AlertTriangle size={13} className="mr-1 inline" />{data.disclaimer}</Callout>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Genes no painel" value={data.items.length} sub={data.version ? `versão ${data.version}` : data.file} />
-        <Stat label={<Term k="falsopositivo">Sem nenhuma sonda codificante</Term>} value={blind} accent="text-amber-300"
-          sub="genes em que o chip não mede nenhuma base dos éxons codificantes" />
+        <Stat label={t("Genes no painel", "Genes in the panel")} value={data.items.length} sub={data.version ? `${t("versão", "version")} ${data.version}` : data.file} />
+        <Stat label={<Term k="falsopositivo">{t("Sem nenhuma sonda codificante", "No coding probe at all")}</Term>} value={blind} accent="text-amber-300"
+          sub={t("genes em que o chip não mede nenhuma base dos éxons codificantes", "genes where the chip does not measure a single base of the coding exons")} />
         {shown.map((s) => {
           const known = data.items.reduce((a, g) => a + g.clinvar_plp, 0);
           const cov = data.items.reduce((a, g) => a + ((sv(g, s, "plp_covered") as number) ?? 0), 0);
           const n = data.items.filter((g) => ["achado", "portador"].includes(level(g, s))).length;
           return (
-            <Stat key={s} label={<><SampleTag s={s} /> · P/LP do ClinVar cobertas</>} value={`${(100 * cov / (known || 1)).toFixed(1)}%`}
-              sub={`${fmtPos(cov)} de ${fmtPos(known)} variantes conhecidas · ${n} gene(s) com variante a confirmar/portador`} />
+            <Stat key={s} label={<><SampleTag s={s} /> · {t("P/LP do ClinVar cobertas", "ClinVar P/LP covered")}</>} value={`${(100 * cov / (known || 1)).toFixed(1)}%`}
+              sub={t(`${fmtPos(cov)} de ${fmtPos(known)} variantes conhecidas · ${n} gene(s) com variante a confirmar/portador`, `${fmtPos(cov)} of ${fmtPos(known)} known variants · ${n} gene(s) with a to-confirm/carrier variant`)} />
           );
         })}
       </div>
 
       {familyNotes.length > 0 && (
-        <Callout tone="warn"><Users size={13} className="mr-1 inline" /><b>Família:</b>{" "}
+        <Callout tone="warn"><Users size={13} className="mr-1 inline" /><b>{t("Família", "Family")}:</b>{" "}
           {familyNotes.map((g) => <span key={g.gene} className="mr-2"><b>{g.gene}</b> — {g.family_note}</span>)}
         </Callout>
       )}
 
       <section className="card p-4">
         <SectionTitle icon={<ShieldCheck size={17} className="text-indigo-400" />} title={data.title}>
-          <label className="flex items-center gap-1.5 text-xs text-slate-400"><input type="checkbox" checked={onlyHits} onChange={(e) => setOnlyHits(e.target.checked)} /> só genes com variante</label>
+          <label className="flex items-center gap-1.5 text-xs text-slate-400"><input type="checkbox" checked={onlyHits} onChange={(e) => setOnlyHits(e.target.checked)} /> {t("só genes com variante", "only genes with a variant")}</label>
           <CodeToggle names={["gene_status", "family_note"]} />
         </SectionTitle>
         <p className="mb-3 text-sm text-slate-300">{data.description}</p>
         <div className="mb-3 flex flex-wrap gap-1.5">
-          <button onClick={() => setCat(null)} className={`chip ${!cat ? "bg-indigo-600 text-white ring-indigo-500" : "text-slate-400 ring-slate-700"}`}>todas</button>
+          <button onClick={() => setCat(null)} className={`chip ${!cat ? "bg-indigo-600 text-white ring-indigo-500" : "text-slate-400 ring-slate-700"}`}>{t("todas", "all")}</button>
           {cats.map((c) => (
             <button key={c} onClick={() => setCat(c)} className={`chip ${cat === c ? "bg-indigo-600 text-white ring-indigo-500" : "text-slate-300 ring-slate-700"}`}>{c}</button>
           ))}
@@ -90,9 +95,9 @@ export function GenePanel({ id }: { id: string }) {
             <thead className="border-b border-slate-800 bg-slate-900/80">
               <tr>
                 <th className="th">Gene</th>
-                <th className="th min-w-[220px]">Condição</th>
-                <th className="th"><Term k="mendel">Herança</Term></th>
-                <th className="th">Cobertura do chip (sondas em CDS · P/LP cobertas)</th>
+                <th className="th min-w-[220px]">{t("Condição", "Condition")}</th>
+                <th className="th"><Term k="mendel">{t("Herança", "Inheritance")}</Term></th>
+                <th className="th">{t("Cobertura do chip (sondas em CDS · P/LP cobertas)", "Chip coverage (probes in CDS · P/LP covered)")}</th>
                 {shown.map((s) => <th key={s} className="th"><SampleTag s={s} /></th>)}
               </tr>
             </thead>
@@ -126,8 +131,10 @@ export function GenePanel({ id }: { id: string }) {
           </table>
         </div>
         <p className="mt-2 text-[11px] text-slate-500">
-          "a confirmar" = variante P/LP que, pela regra do gene, seria relatada; em chip, a maioria das variantes raras é falso-positivo.
-          "portador" = uma cópia num gene recessivo (ou portadora no X). "só artefatos" aparece com "mostrar artefatos" ligado. Clique num gene para ver as chamadas.
+          {t(
+            '"a confirmar" = variante P/LP que, pela regra do gene, seria relatada; em chip, a maioria das variantes raras é falso-positivo. "portador" = uma cópia num gene recessivo (ou portadora no X). "só artefatos" aparece com "mostrar artefatos" ligado. Clique num gene para ver as chamadas.',
+            '"to confirm" = P/LP variant that would be reported under the gene\'s rule; on a chip, most rare variants are false positives. "carrier" = one copy in a recessive gene (or a female carrier on X). "artifacts only" appears when "show artifacts" is on. Click a gene to see the calls.',
+          )}
         </p>
       </section>
     </div>
@@ -140,7 +147,7 @@ function Coverage({ s, g }: { s: Sample; g: GeneItem }) {
   return (
     <div className="flex items-center gap-2 py-0.5">
       <span className="w-10"><SampleTag s={s} /></span>
-      <span className="w-12 text-right font-mono text-slate-300" title="sondas do chip nos éxons codificantes">{(sv(g, s, "probes_cds") as number) ?? "—"}</span>
+      <span className="w-12 text-right font-mono text-slate-300" title={t("sondas do chip nos éxons codificantes", "chip probes in the coding exons")}>{(sv(g, s, "probes_cds") as number) ?? "—"}</span>
       <span className="h-1.5 w-20 overflow-hidden rounded-full bg-slate-800"><span className="block h-full bg-emerald-500" style={{ width: `${Math.max(pct > 0 ? 3 : 0, 100 * pct)}%` }} /></span>
       <span className="font-mono text-slate-400">{cov}/{g.clinvar_plp}</span>
     </div>
@@ -151,10 +158,10 @@ function GeneDetail({ g, samples }: { g: GeneItem; samples: Sample[] }) {
   const { openVariant, showArtifacts } = useStore();
   return (
     <div className="space-y-2 text-xs">
-      {g.note && <p className="text-slate-300"><b>Regra ACMG:</b> {g.note}</p>}
-      {g.limitation && <p className="text-amber-200"><b>Ponto cego do chip:</b> {g.limitation}</p>}
-      {g.family_note && <p className="text-rose-200"><b>Família:</b> {g.family_note}</p>}
-      {g.chrom && <p className="text-slate-500">chr{g.chrom}:{fmtPos(g.start ?? 0)}–{fmtPos(g.end ?? 0)} · transcrito {g.transcript}</p>}
+      {g.note && <p className="text-slate-300"><b>{t("Regra ACMG", "ACMG rule")}:</b> {g.note}</p>}
+      {g.limitation && <p className="text-amber-200"><b>{t("Ponto cego do chip", "Chip blind spot")}:</b> {g.limitation}</p>}
+      {g.family_note && <p className="text-rose-200"><b>{t("Família", "Family")}:</b> {g.family_note}</p>}
+      {g.chrom && <p className="text-slate-500">chr{g.chrom}:{fmtPos(g.start ?? 0)}–{fmtPos(g.end ?? 0)} · {t("transcrito", "transcript")} {g.transcript}</p>}
       {samples.map((s) => {
         const calls = (sv(g, s, "calls") as GeneCall[]) ?? [];
         const vis = calls.filter((c) => showArtifacts || c.qc !== "artefato provável");
@@ -170,7 +177,7 @@ function GeneDetail({ g, samples }: { g: GeneItem; samples: Sample[] }) {
                 ))}
               </div>
             )}
-            {calls.length > vis.length && <div className="mt-1 text-slate-500">{calls.length - vis.length} chamada(s) "artefato provável" oculta(s).</div>}
+            {calls.length > vis.length && <div className="mt-1 text-slate-500">{t(`${calls.length - vis.length} chamada(s) "artefato provável" oculta(s).`, `${calls.length - vis.length} "likely artifact" call(s) hidden.`)}</div>}
           </div>
         );
       })}

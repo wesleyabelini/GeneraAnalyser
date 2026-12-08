@@ -36,6 +36,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from panel_defs import load_panels  # noqa: E402
 from panels import APOE_HAPLOTYPES, APOE_SNPS, EOAD_GENES, RELEVANT_CLASSES  # noqa: E402
+from i18n import RUNTIME, T, en_of, tfmt, tjoin, tr  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 REFS = ROOT / "data" / "refs"
@@ -47,6 +48,9 @@ FAMILY = ("pai", "mae", "filho")
 PARENTS = ("pai", "mae")
 LABELS = {"pai": "Pai", "mae": "Mãe", "filho": "Filho"}
 OF = {"pai": "do pai", "mae": "da mãe", "filho": "do filho"}
+# Textos para pessoas são bilíngues (i18n.tr); os ids e valores-chave continuam em português.
+LABELS_EN = {"pai": "Father", "mae": "Mother", "filho": "Child"}
+OF_EN = {"pai": "from the father", "mae": "from the mother", "filho": "of the child"}
 # Nomes dos arquivos de entrada em gen/ e das opções de linha de comando (em inglês).
 INPUT_NAMES = {"pai": "father", "mae": "mother", "filho": "me"}
 CHROMS = [str(i) for i in range(1, 23)] + ["X", "Y", "MT"]
@@ -128,7 +132,7 @@ class Sample:
                          ("ilmnseq" if r[0].startswith("ilmnseq_") else "rs" if r[0].startswith("rs") else "outro")
                          for r in self.rows)
         chip = "Affymetrix/Axiom (IDs Affx-)" if probes.get("Affx") else (
-            "Illumina (IDs ilmnseq_)" if probes.get("ilmnseq") else "desconhecido")
+            "Illumina (IDs ilmnseq_)" if probes.get("ilmnseq") else tr("desconhecido", "unknown"))
         self.stats = dict(
             n_rows=len(self.rows),
             n_called=len(self.rows) - kinds["nocall"],
@@ -386,24 +390,24 @@ def dosage(gt: str, ref: str, alt: str) -> tuple[int | None, str]:
     """Número de cópias do ALT no genótipo. Retorna (dosagem, nota)."""
     k = gt_kind(gt)
     if k == "nocall":
-        return None, "sem chamada"
+        return None, tr("sem chamada", "no call")
     ak = allele_kind(ref, alt)
     if ak == "snv":
         if k != "snv":
-            return None, "sonda de indel"
+            return None, tr("sonda de indel", "indel probe")
         letters = set(gt)
         if letters <= {ref, alt}:
             return gt.count(alt), ""
         comp = gt.translate(COMP)
         if set(comp) <= {ref, alt}:
-            return comp.count(alt), "fita invertida (complementado)"
-        return gt.count(alt), f"alelo fora de REF/ALT ({gt} vs {ref}>{alt})"
+            return comp.count(alt), tr("fita invertida (complementado)", "reverse strand (complemented)")
+        return gt.count(alt), tr(f"alelo fora de REF/ALT ({gt} vs {ref}>{alt})", f"allele outside REF/ALT ({gt} vs {ref}>{alt})")
     if ak in ("deletion", "insertion"):
         if k != "indel":
-            return None, "sonda SNV em locus de indel"
+            return None, tr("sonda SNV em locus de indel", "SNV probe at an indel locus")
         sym = "D" if ak == "deletion" else "I"
         return gt.count(sym), ""
-    return None, "variante complexa"
+    return None, tr("variante complexa", "complex variant")
 
 
 def zygosity(gt: str, d: int | None, chrom: str, sex: str) -> str | None:
@@ -435,58 +439,68 @@ def transmission(chrom: str, d_pai: int | None, d_filho: int | None, filho_sex: 
     o lado materno por exclusão. Com pai e mãe (trio) a origem é resolvida na maioria dos locos.
     """
     if d_filho is None:
-        return "filho sem dado"
+        return tr("filho sem dado", "no data for child")
+    absent = tr("ausente no filho", "absent in child")
     if chrom == "MT":  # mitocôndria: herança exclusivamente materna
+        mt_diff = tr("inconsistente (MT difere da mãe)", "inconsistent (MT differs from mother)")
         if not d_filho:
-            return "inconsistente (MT difere da mãe)" if d_mae else "ausente no filho"
-        return "inconsistente (MT difere da mãe)" if d_mae == 0 else "materna (mitocondrial)"
+            return mt_diff if d_mae else absent
+        return mt_diff if d_mae == 0 else tr("materna (mitocondrial)", "maternal (mitochondrial)")
     if chrom == "X" and filho_sex == "M":  # o X de um filho XY vem sempre da mãe
         if not d_filho:
             if d_mae == 2:
-                return "inconsistente (mãe homozigota, filho sem alelo)"
-            return "mãe portadora, não transmitido" if d_mae == 1 else "ausente no filho"
-        return "inconsistente (X do filho ausente na mãe)" if d_mae == 0 else "materna (X hemizigoto)"
+                return tr("inconsistente (mãe homozigota, filho sem alelo)",
+                          "inconsistent (mother homozygous, child lacks the allele)")
+            return tr("mãe portadora, não transmitido", "mother is a carrier, not transmitted") if d_mae == 1 else absent
+        return (tr("inconsistente (X do filho ausente na mãe)", "inconsistent (child's X allele absent in mother)")
+                if d_mae == 0 else tr("materna (X hemizigoto)", "maternal (hemizygous X)"))
     if chrom == "Y":  # o Y vem sempre do pai
         if d_filho and d_pai:
-            return "paterna (cromossomo Y)"
+            return tr("paterna (cromossomo Y)", "paternal (Y chromosome)")
         if d_filho and d_pai == 0:
-            return "inconsistente (Y difere do pai)"
-        return "ausente no filho"
+            return tr("inconsistente (Y difere do pai)", "inconsistent (Y differs from father)")
+        return absent
 
     # autossomos (e X de filha XX: o pai passa o único X dele)
     P = can_transmit(d_pai, hemizygous=chrom == "X")
     M = can_transmit(d_mae)
     from_pai = {p for p in P if d_filho - p in M}  # contribuições paternas compatíveis com o genótipo do filho
     if not from_pai:  # nenhuma combinação dos pais explica o filho: erro mendeliano
-        pai_hom = "pai hemizigoto" if chrom == "X" else "pai homozigoto"
+        pai_hom = tr("pai hemizigoto", "father hemizygous") if chrom == "X" else tr("pai homozigoto", "father homozygous")
         if d_filho == 0:  # culpa de quem obrigatoriamente passaria o ALT
-            who = [w for w, s in ((pai_hom, P), ("mãe homozigota", M)) if s == {1}]
-            return f"inconsistente ({' e '.join(who)}, filho sem alelo)"
+            who = [w for w, s in ((pai_hom, P), (tr("mãe homozigota", "mother homozygous"), M)) if s == {1}]
+            return tfmt(tr("inconsistente ({who}, filho sem alelo)", "inconsistent ({who}, child lacks the allele)"),
+                        who=tjoin(tr(" e ", " and "), who))
         if d_filho == 2:  # culpa de quem não tem o ALT para passar
-            who = [w for w, s in (("pai", P), ("mãe", M)) if s == {0}]
-            return f"inconsistente (filho homozigoto, {' e '.join(who)} sem alelo)"
+            who = [w for w, s in ((tr("pai", "father"), P), (tr("mãe", "mother"), M)) if s == {0}]
+            return tfmt(tr("inconsistente (filho homozigoto, {who} sem alelo)",
+                           "inconsistent (child homozygous, {who} without the allele)"), who=tjoin(tr(" e ", " and "), who))
         if P == {0} and M == {0}:
-            return "inconsistente (alelo ausente no pai e na mãe: de novo ou erro)"
-        return "inconsistente (pai e mãe homozigotos, filho heterozigoto)"
+            return tr("inconsistente (alelo ausente no pai e na mãe: de novo ou erro)",
+                      "inconsistent (allele absent in father and mother: de novo or error)")
+        return tr("inconsistente (pai e mãe homozigotos, filho heterozigoto)",
+                  "inconsistent (father and mother homozygous, child heterozygous)")
     if d_filho == 0:
         carriers = [n for n, d in (("pai", d_pai), ("mãe", d_mae)) if d == 1]
         if not carriers:
-            return "ausente no filho"
+            return absent
         if len(carriers) == 2:
-            return "pai e mãe portadores, não transmitido"
-        return "pai portador, não transmitido" if carriers == ["pai"] else "mãe portadora, não transmitido"
+            return tr("pai e mãe portadores, não transmitido", "father and mother are carriers, not transmitted")
+        return (tr("pai portador, não transmitido", "father is a carrier, not transmitted") if carriers == ["pai"]
+                else tr("mãe portadora, não transmitido", "mother is a carrier, not transmitted"))
     if d_filho == 2:
-        return "ambos os pais"
+        return tr("ambos os pais", "both parents")
     # filho heterozigoto
     if from_pai == {1}:
-        return "paterna"
+        return tr("paterna", "paternal")
     if from_pai == {0}:
-        return "materna"
+        return tr("materna", "maternal")
     if d_pai is None:
-        return "indeterminada (pai sem dado)"
+        return tr("indeterminada (pai sem dado)", "undetermined (no data for father)")
     if has_mae and d_mae is None:
-        return "indeterminada (mãe sem dado)"
-    return "ambígua (pai, mãe e filho heterozigotos)" if has_mae else "ambígua (pai e filho heterozigotos)"
+        return tr("indeterminada (mãe sem dado)", "undetermined (no data for mother)")
+    return (tr("ambígua (pai, mãe e filho heterozigotos)", "ambiguous (father, mother and child heterozygous)") if has_mae
+            else tr("ambígua (pai e filho heterozigotos)", "ambiguous (father and child heterozygous)"))
 
 
 # ===========================================================================
@@ -623,8 +637,10 @@ def inheritance_qc(samples: dict[str, Sample]) -> dict:
     trio = trio_qc(samples["pai"], samples["mae"], filho) if len(duos) == 2 else None
     return dict(
         duos=duos, trio=trio,
-        note=("Taxa de inconsistência mendeliana ≈ erro de genotipagem esperado (<1%) indica parentesco biológico "
-              "e chips na mesma fita. Valores muito acima disso sugerem troca de amostra ou problema de dados."),
+        note=tr("Taxa de inconsistência mendeliana ≈ erro de genotipagem esperado (<1%) indica parentesco biológico "
+                "e chips na mesma fita. Valores muito acima disso sugerem troca de amostra ou problema de dados.",
+                "A Mendelian inconsistency rate close to the expected genotyping error (<1%) indicates biological "
+                "relatedness and chips on the same strand. Much higher values suggest a sample swap or a data problem."),
     )
 
 
@@ -632,10 +648,13 @@ def inheritance_qc(samples: dict[str, Sample]) -> dict:
 # 3. AUDITORIA EOAD
 # ===========================================================================
 def eoad_audit(samples: dict[str, Sample], tx: dict, clin_eoad: list[dict], variant_rows: list[dict]) -> dict:
-    report = {"genes": {}, "apoe": {}, "shared_pathogenic_het": [], "disclaimer": (
+    report = {"genes": {}, "apoe": {}, "shared_pathogenic_het": [], "disclaimer": tr(
         "Microarranjos genotipam apenas posições pré-definidas. Ausência de variante patogênica no chip NÃO exclui "
         "mutação em PSEN1/APP/PSEN2. Variantes raras chamadas por chip têm alta taxa de falso-positivo e exigem "
-        "confirmação por sequenciamento clínico (Sanger/NGS) com aconselhamento genético.")}
+        "confirmação por sequenciamento clínico (Sanger/NGS) com aconselhamento genético.",
+        "Genotyping arrays only measure predefined positions. The absence of a pathogenic variant on the chip does NOT "
+        "rule out a mutation in PSEN1/APP/PSEN2. Rare variants called by a chip have a high false-positive rate and "
+        "require confirmation by clinical sequencing (Sanger/NGS) with genetic counseling.")}
     pathogenic_like = {"pathogenic", "likely_pathogenic", "conflicting_pathogenic", "risk_factor"}
 
     for gene, d in EOAD_GENES.items():
@@ -733,14 +752,16 @@ def eoad_audit(samples: dict[str, Sample], tx: dict, clin_eoad: list[dict], vari
 def apoe_genotype(g1: str | None, g2: str | None) -> dict:
     out = dict(rs429358=g1, rs7412=g2, genotype=None, status="")
     if not g1 or not g2 or gt_kind(g1) != "snv" or gt_kind(g2) != "snv":
-        out["status"] = "não determinável — SNP(s) ausente(s) ou sem chamada no chip"
+        out["status"] = tr("não determinável — SNP(s) ausente(s) ou sem chamada no chip",
+                           "not determinable — SNP(s) missing or not called on the chip")
         return out
     a, b = sorted(g1), sorted(g2)
     het1, het2 = a[0] != a[1], b[0] != b[1]
     if het1 and het2:
         # duplo heterozigoto: ε2/ε4 (muito mais comum) ou ε1/ε3 (raríssimo)
         out["genotype"] = "ε2/ε4"
-        out["status"] = "duplo heterozigoto: ε2/ε4 (ε1/ε3 é possível mas raríssimo; fase não observável)"
+        out["status"] = tr("duplo heterozigoto: ε2/ε4 (ε1/ε3 é possível mas raríssimo; fase não observável)",
+                           "double heterozygote: ε2/ε4 (ε1/ε3 is possible but very rare; phase not observable)")
         return out
     if het1:
         h = sorted([APOE_HAPLOTYPES[(a[0], b[0])], APOE_HAPLOTYPES[(a[1], b[0])]])
@@ -750,9 +771,12 @@ def apoe_genotype(g1: str | None, g2: str | None) -> dict:
         h = [APOE_HAPLOTYPES[(a[0], b[0])]] * 2
     out["genotype"] = "/".join(h)
     n4 = out["genotype"].count("ε4")
-    out["status"] = {0: "sem alelo ε4", 1: "uma cópia de ε4 (risco aumentado ~3×)", 2: "duas cópias de ε4 (risco ~8–12×)"}[n4]
+    out["status"] = {0: tr("sem alelo ε4", "no ε4 allele"),
+                     1: tr("uma cópia de ε4 (risco aumentado ~3×)", "one copy of ε4 (risk increased ~3×)"),
+                     2: tr("duas cópias de ε4 (risco ~8–12×)", "two copies of ε4 (risk ~8–12×)")}[n4]
     if "ε2" in out["genotype"] and n4 == 0:
-        out["status"] += "; ε2 é associado a risco reduzido de Alzheimer tardio"
+        out["status"] = tjoin("; ", [out["status"], tr("ε2 é associado a risco reduzido de Alzheimer tardio",
+                                                       "ε2 is associated with a reduced risk of late-onset Alzheimer's")])
     return out
 
 
@@ -762,29 +786,39 @@ def apoe_transmission(apoe: dict) -> str:
     f = g["filho"]
     parents = [p for p in PARENTS if g[p]]
     known = "; ".join(f"{LABELS[p]} {g[p]}" for p in parents)
+    known_en = "; ".join(f"{LABELS_EN[p]} {g[p]}" for p in parents)
     if f:
         if not parents:
-            return f"Filho {f}; APOE dos genitores não determinado."
+            return tr(f"Filho {f}; APOE dos genitores não determinado.", f"Child {f}; parents' APOE not determined.")
         fs = f.split("/")
         if len(parents) == 2:
             pa, ma = set(g["pai"].split("/")), set(g["mae"].split("/"))
             ok = (fs[0] in pa and fs[1] in ma) or (fs[1] in pa and fs[0] in ma)
-            return (f"{known}; Filho {f}: compatível com um alelo de cada genitor." if ok
-                    else f"{known}; Filho {f}: combinação impossível pela herança — verificar dados.")
+            return (tr(f"{known}; Filho {f}: compatível com um alelo de cada genitor.",
+                       f"{known_en}; Child {f}: consistent with one allele from each parent.") if ok
+                    else tr(f"{known}; Filho {f}: combinação impossível pela herança — verificar dados.",
+                            f"{known_en}; Child {f}: combination impossible by inheritance — check the data."))
         p = parents[0]
         shared = sorted({x for x in fs if x in set(g[p].split("/"))})
-        return (f"{known}; Filho {f}: alelo herdado {OF[p]} ∈ {{{', '.join(shared)}}}" if shared
-                else f"{known}; Filho {f}: nenhum alelo compatível — verificar dados.")
+        return (tr(f"{known}; Filho {f}: alelo herdado {OF[p]} ∈ {{{', '.join(shared)}}}",
+                   f"{known_en}; Child {f}: allele inherited {OF_EN[p]} ∈ {{{', '.join(shared)}}}") if shared
+                else tr(f"{known}; Filho {f}: nenhum alelo compatível — verificar dados.",
+                        f"{known_en}; Child {f}: no compatible allele — check the data."))
     if len(parents) == 2:
         combos = sorted({"/".join(sorted([a, b])) for a in set(g["pai"].split("/")) for b in set(g["mae"].split("/"))})
-        return (f"{known}; APOE do filho não coberto pelo chip. Ele herdou um alelo de cada genitor, então o "
-                f"genótipo possível é: {' ou '.join(combos)}.")
+        return tr(f"{known}; APOE do filho não coberto pelo chip. Ele herdou um alelo de cada genitor, então o "
+                  f"genótipo possível é: {' ou '.join(combos)}.",
+                  f"{known_en}; the child's APOE is not covered by the chip. The child inherited one allele from each "
+                  f"parent, so the possible genotype is: {' or '.join(combos)}.")
     if parents:
         p = parents[0]
-        other = "materno" if p == "pai" else "paterno"
-        return (f"{known}; APOE do filho não coberto pelo chip. O filho necessariamente herdou um destes alelos "
-                f"{OF[p]}: {' ou '.join(sorted(set(g[p].split('/'))))}. O alelo {other} é desconhecido.")
-    return "APOE não determinável em nenhuma das amostras."
+        other, other_en = ("materno", "maternal") if p == "pai" else ("paterno", "paternal")
+        alleles = sorted(set(g[p].split("/")))
+        return tr(f"{known}; APOE do filho não coberto pelo chip. O filho necessariamente herdou um destes alelos "
+                  f"{OF[p]}: {' ou '.join(alleles)}. O alelo {other} é desconhecido.",
+                  f"{known_en}; the child's APOE is not covered by the chip. The child necessarily inherited one of "
+                  f"these alleles {OF_EN[p]}: {' or '.join(alleles)}. The {other_en} allele is unknown.")
+    return tr("APOE não determinável em nenhuma das amostras.", "APOE not determinable in any sample.")
 
 
 # ===========================================================================
@@ -831,7 +865,7 @@ def load_pharmgkb(samples: dict[str, Sample]) -> list[dict]:
                     else:
                         cg = norm_gt(gt.translate(COMP))
                         if not set(gt) <= ann_letters and cg in ann:
-                            txt, note = ann[cg]["text"], "fita complementar"
+                            txt, note = ann[cg]["text"], tr("fita complementar", "complementary strand")
                 row[f"{sname}_gt"] = gt
                 row[f"{sname}_text"] = txt
                 row[f"{sname}_note"] = note
@@ -853,9 +887,9 @@ def marker_call(m: dict, gt: str | None) -> tuple[int | None, str | None, str]:
     other = m["ref"] if m["effect"] != m["ref"] else None
     valid = {m["effect"]} | ({other} if other else set())
     if other and not set(gt) <= valid and set(gt.translate(COMP)) <= valid:
-        gt, note = gt.translate(COMP), "fita complementar"
+        gt, note = gt.translate(COMP), tr("fita complementar", "complementary strand")
     if m.get("palindrome_ok"):
-        note = (note + "; " if note else "") + "SNP palindrômico: fita + assumida"
+        note = tjoin("; ", [x for x in (note, tr("SNP palindrômico: fita + assumida", "palindromic SNP: + strand assumed")) if x])
     d = gt.count(m["effect"])
     return d, (m["interp"][d] if len(gt) == 2 else None), note
 
@@ -865,14 +899,14 @@ def allele_check(m: dict, clin: list[dict], observed: set[str]) -> str:
     pair = {m["ref"], m["effect"]}
     if clin:
         alle = {clin[0]["ref"]} | {c["alt"] for c in clin}
-        return "ok (ClinVar)" if pair <= alle else f"divergente do ClinVar {sorted(alle)}"
+        return "ok (ClinVar)" if pair <= alle else tr(f"divergente do ClinVar {sorted(alle)}", f"differs from ClinVar {sorted(alle)}")
     if not observed:
         return ""
     if observed <= pair:
-        return "ok (alelos do chip)"
+        return tr("ok (alelos do chip)", "ok (chip alleles)")
     if {x.translate(COMP) for x in observed} <= pair:
-        return "ok (chip na fita oposta)"
-    return f"divergente dos alelos do chip {sorted(observed)}"
+        return tr("ok (chip na fita oposta)", "ok (chip on the opposite strand)")
+    return tr(f"divergente dos alelos do chip {sorted(observed)}", f"differs from the chip alleles {sorted(observed)}")
 
 
 def marker_panel(panel: dict, samples: dict[str, Sample], clin_by_rs: dict[str, list[dict]]) -> list[dict]:
@@ -914,38 +948,56 @@ def gene_status(report: str, inheritance: str, calls: list[dict], n_artifacts: i
     """
     if not calls:
         if n_artifacts:
-            return "artefato", f"{n_artifacts} chamada(s) P/LP classificada(s) como artefato provável"
-        return "nada", "nenhuma variante P/LP detectada entre as posições do chip"
-    confirm = " — confirmar por exame clínico" if any(c["qc"] != "confiável" for c in calls) else ""
+            return "artefato", tr(f"{n_artifacts} chamada(s) P/LP classificada(s) como artefato provável",
+                                  f"{n_artifacts} P/LP call(s) classified as likely artifact")
+        return "nada", tr("nenhuma variante P/LP detectada entre as posições do chip",
+                          "no P/LP variant detected among the chip positions")
+    confirm = (tr(" — confirmar por exame clínico", " — confirm with a clinical test")
+               if any(c["qc"] != "confiável" for c in calls) else tr(""))
+
+    def with_confirm(pt: str, en: str) -> T:
+        return tjoin("", [tr(pt, en), confirm])
+
     if report.startswith("homozigoto:"):
         rs = report.split(":", 1)[1]
         hit = [c for c in calls if c["rsid"] == rs]
         if any(c["dosage"] == 2 for c in hit):
-            return "achado", f"homozigoto para {rs}{confirm}"
+            return "achado", with_confirm(f"homozigoto para {rs}", f"homozygous for {rs}")
         if hit:
-            return "portador", f"uma cópia de {rs} (portador; só o homozigoto é relatado)"
-        return "portador", f"variante P/LP fora da regra de relato ({', '.join(c['rsid'] or '?' for c in calls)})"
+            return "portador", tr(f"uma cópia de {rs} (portador; só o homozigoto é relatado)",
+                                  f"one copy of {rs} (carrier; only homozygotes are reported)")
+        ids = ", ".join(c["rsid"] or "?" for c in calls)
+        return "portador", tr(f"variante P/LP fora da regra de relato ({ids})", f"P/LP variant outside the reporting rule ({ids})")
     copies = sum(c["dosage"] for c in calls)
     if report == "bialelico":
         if copies >= 2:
-            return "achado", (f"{copies} cópias de variantes P/LP" + (" (variantes diferentes: a fase é desconhecida)"
-                                                                       if len(calls) > 1 else "") + confirm)
-        return "portador", f"portador de uma variante P/LP{confirm}"
+            phase = len(calls) > 1
+            return "achado", with_confirm(
+                f"{copies} cópias de variantes P/LP" + (" (variantes diferentes: a fase é desconhecida)" if phase else ""),
+                f"{copies} copies of P/LP variants" + (" (different variants: phase is unknown)" if phase else ""))
+        return "portador", with_confirm("portador de uma variante P/LP", "carrier of one P/LP variant")
     if inheritance == "XL" and not male and copies == 1:
-        return "portador", f"portadora (heterozigota no X) de variante P/LP{confirm}"
+        return "portador", with_confirm("portadora (heterozigota no X) de variante P/LP",
+                                        "carrier (heterozygous on X) of a P/LP variant")
     n = len(calls)
-    return "achado", (f"{n} variante(s) P/LP com o alelo presente" if n > 1 else
-                      f"variante P/LP em {'homozigose' if copies == 2 else 'heterozigose'}") + confirm
+    if n > 1:
+        return "achado", with_confirm(f"{n} variante(s) P/LP com o alelo presente", f"{n} P/LP variant(s) with the allele present")
+    hom = copies == 2
+    return "achado", with_confirm(f"variante P/LP em {'homozigose' if hom else 'heterozigose'}",
+                                  f"P/LP variant, {'homozygous' if hom else 'heterozygous'}")
 
 
 def family_note(inheritance: str, levels: dict[str, str]) -> str:
     """Risco reprodutivo quando os genitores carregam variantes no mesmo gene."""
     carrier = {s for s, lv in levels.items() if lv in ("portador", "achado")}
     if inheritance == "AR" and {"pai", "mae"} <= carrier:
-        return ("Pai e mãe com variante P/LP neste gene: se as duas forem confirmadas, cada gestação tem 25% de chance "
-                "de um filho afetado. Procure aconselhamento genético.")
+        return tr("Pai e mãe com variante P/LP neste gene: se as duas forem confirmadas, cada gestação tem 25% de chance "
+                  "de um filho afetado. Procure aconselhamento genético.",
+                  "Father and mother both carry a P/LP variant in this gene: if both are confirmed, each pregnancy has "
+                  "a 25% chance of an affected child. Seek genetic counseling.")
     if inheritance == "XL" and "mae" in carrier:
-        return "Mãe com variante P/LP no X: se confirmada, cada filho homem tem 50% de chance de herdá-la."
+        return tr("Mãe com variante P/LP no X: se confirmada, cada filho homem tem 50% de chance de herdá-la.",
+                  "Mother carries a P/LP variant on the X: if confirmed, each son has a 50% chance of inheriting it.")
     return ""
 
 
@@ -998,7 +1050,9 @@ def gene_panel(panel: dict, samples: dict[str, Sample], genes: dict, tx: dict, c
             row[f"{sname}_calls"] = json.dumps(calls, ensure_ascii=False)
         row["family_note"] = family_note(g["inheritance"], levels)
         if not sym:
-            row["limitation"] = ((row["limitation"] or "") + " Gene não encontrado na RefSeq hg19 (cobertura não calculada).").strip()
+            row["limitation"] = tjoin(" ", [x for x in (row["limitation"], tr(
+                "Gene não encontrado na RefSeq hg19 (cobertura não calculada).",
+                "Gene not found in RefSeq hg19 (coverage not computed).")) if x])
         out.append(row)
     n_find = sum(1 for r in out for s in samples if r.get(f"{s}_level") == "achado")
     log(f"Painel {panel['id']}: {len(out)} genes; {n_find} achado(s) por pessoa antes da confirmação")
@@ -1030,25 +1084,34 @@ def qc_rules(v: dict, sname: str, sex: str, kind: str) -> list[dict]:
     rare = bool(v["rare"])
     rare_plp = rare and v["sig_class"] in STRONG
     return [
-        dict(id="indel_raro", rule="Indel raro (codificação I/D do chip é inconsistente)",
+        dict(id="indel_raro", rule=tr("Indel raro (codificação I/D do chip é inconsistente)",
+                                      "Rare indel (the chip's I/D coding is inconsistent)"),
              hit=kind == "indel" and rare, level="artefato provável",
-             note="indel raro: a codificação I/D do chip não é confiável para este locus"),
-        dict(id="homozigoto_raro", rule="Homozigoto para variante P/LP rara em autossomo",
+             note=tr("indel raro: a codificação I/D do chip não é confiável para este locus",
+                     "rare indel: the chip's I/D coding is not reliable at this locus")),
+        dict(id="homozigoto_raro", rule=tr("Homozigoto para variante P/LP rara em autossomo",
+                                           "Homozygous for a rare P/LP variant on an autosome"),
              hit=d == 2 and rare_plp and v["chrom"] not in ("X", "Y", "MT") and len(gt) == 2,
              level="artefato provável",
-             note="homozigoto para variante patogênica rara — implausível, provável erro de sonda"),
-        dict(id="x_het_xy", rule="Heterozigoto no X fora da PAR em indivíduo XY",
+             note=tr("homozigoto para variante patogênica rara — implausível, provável erro de sonda",
+                     "homozygous for a rare pathogenic variant — implausible, likely a probe error")),
+        dict(id="x_het_xy", rule=tr("Heterozigoto no X fora da PAR em indivíduo XY",
+                                    "Heterozygous on X outside the PAR in an XY individual"),
              hit=v["chrom"] == "X" and sex == "M" and len(gt) == 2 and gt[0] != gt[1] and not in_par(v["chrom"], v["pos"]),
-             level="artefato provável", note="heterozigoto em X fora da PAR num indivíduo XY — impossível"),
-        dict(id="alelo_fora", rule="Alelo observado fora do REF/ALT do ClinVar",
+             level="artefato provável", note=tr("heterozigoto em X fora da PAR num indivíduo XY — impossível",
+                                                "heterozygous on X outside the PAR in an XY individual — impossible")),
+        dict(id="alelo_fora", rule=tr("Alelo observado fora do REF/ALT do ClinVar", "Observed allele outside ClinVar REF/ALT"),
              hit="alelo fora" in (v.get(f"{sname}_note") or ""), level="artefato provável",
-             note="alelo observado não corresponde ao REF/ALT do ClinVar"),
-        dict(id="mendeliana", rule="Inconsistência mendeliana na família (pai/mãe × filho)",
+             note=tr("alelo observado não corresponde ao REF/ALT do ClinVar",
+                     "observed allele does not match ClinVar REF/ALT")),
+        dict(id="mendeliana", rule=tr("Inconsistência mendeliana na família (pai/mãe × filho)",
+                                      "Mendelian inconsistency in the family (father/mother × child)"),
              hit=v["inheritance"].startswith("inconsistente"), level="artefato provável",
-             note="inconsistência mendeliana neste locus"),
-        dict(id="raro_plp", rule="Variante P/LP rara chamada por microarranjo",
+             note=tr("inconsistência mendeliana neste locus", "Mendelian inconsistency at this locus")),
+        dict(id="raro_plp", rule=tr("Variante P/LP rara chamada por microarranjo", "Rare P/LP variant called by a genotyping array"),
              hit=rare_plp, level="confirmar",
-             note="variante rara chamada por microarranjo: confirmar por Sanger/NGS clínico"),
+             note=tr("variante rara chamada por microarranjo: confirmar por Sanger/NGS clínico",
+                     "rare variant called by an array: confirm with clinical Sanger/NGS")),
     ]
 
 
@@ -1069,8 +1132,8 @@ def call_qc(v: dict, samples: dict[str, Sample], kind: str) -> None:
             level, notes = qc_level(qc_rules(v, sname, s.stats["sex"], kind))
         v[f"{sname}_qc"] = level
         if notes:
-            notes_all.append(f"{sname}: " + "; ".join(notes))
-    v["qc_note"] = " | ".join(notes_all)
+            notes_all.append(tjoin("", [tr(f"{sname}: ", f"{LABELS_EN[sname].lower()}: "), tjoin("; ", notes)]))
+    v["qc_note"] = tjoin(" | ", notes_all)
 
 
 # ===========================================================================
@@ -1094,7 +1157,7 @@ def build_variants(samples: dict[str, Sample], matched: list[dict], filho_sex: s
             d, note = dosage(gt, c["ref"], c["alt"])
             # posição de SNV deve coincidir (rsID pode ter sido reatribuído)
             if kind == "snv" and r[3] != c["pos"]:
-                note = (note + "; " if note else "") + f"posição no chip {r[3]}"
+                note = tjoin("; ", [x for x in (note, tr(f"posição no chip {r[3]}", f"chip position {r[3]}")) if x])
             v[f"{sname}_gt"] = gt
             v[f"{sname}_dosage"] = d
             v[f"{sname}_zyg"] = zygosity(gt, d, c["chrom"], samples[sname].stats["sex"])
@@ -1137,7 +1200,7 @@ def write_db(samples, variants, genes, cyto, eoad, qc, pgx, panels, markers, gen
     for sname, s in samples.items():
         st = s.stats
         cur.execute("INSERT INTO samples VALUES (?,?,?,?,?,?,?,?,?,?)",
-                    (sname, LABELS[sname], s.path.name, st["n_rows"], st["n_called"], st["n_nocall"],
+                    (sname, tr(LABELS[sname], LABELS_EN[sname]), s.path.name, st["n_rows"], st["n_called"], st["n_nocall"],
                      st["call_rate"], st["sex"], st["chip"], json.dumps(st)))
         cur.executemany("INSERT INTO genotypes(sample, probe, rsid, chrom, pos, gt) VALUES (?,?,?,?,?,?)",
                         ((sname, p, rs, c, pos, gt) for p, rs, c, pos, gt in s.rows))
@@ -1177,6 +1240,8 @@ def write_db(samples, variants, genes, cyto, eoad, qc, pgx, panels, markers, gen
         ("eoad", json.dumps(eoad, ensure_ascii=False)),
         ("inheritance_qc", json.dumps(qc, ensure_ascii=False)),
     ])
+    # traduções de todos os textos bilíngues criados neste processamento (i18n.tr registra cada par)
+    cur.executemany("INSERT OR REPLACE INTO i18n VALUES (?,?)", sorted(RUNTIME.items()))
     cur.executemany("INSERT INTO meta VALUES (?,?)", [
         ("build", "GRCh37/hg19"),
         ("clinvar_date", clinvar_date),
